@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Necropolis · Last Wish</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#201c32;color:#fff3d8;font:15px system-ui;overflow:hidden;--ink:#352844;--gold:#ffce73;--mint:#a9efd2}
+button{font:inherit;font-weight:650;border:0;cursor:pointer;background:#403651;color:inherit;border-radius:10px;padding:9px 12px;transition:.14s}button:hover{filter:brightness(1.16);translate:0 -1px}button:active{translate:0 1px}button:disabled{opacity:.55;cursor:default}button.active{background:var(--gold);color:var(--ink)}
+header,nav,.row,footer{display:flex;align-items:center;gap:9px}header{height:76px;padding:0 22px;background:#282139;border-bottom:2px solid #584765;box-shadow:0 4px 14px #17203750;position:relative;z-index:2}
+h1,h2,p{margin:0}h1,h2{font: bold 27px Georgia,serif}h1{line-height:.95;letter-spacing:-1px}small,.label{display:block;font:bold 11px system-ui;letter-spacing:1.6px;text-transform:uppercase}h1 small{color:var(--gold);letter-spacing:4px;margin:5px 0 0 4px}
+.spacer{flex:1}header b{font-size:19px}header .row{padding:0 14px}header small{color:#c8bbd2;letter-spacing:1px;font-size:10px}
+svg{width:24px;height:24px;vertical-align:middle;flex:none}header svg{color:var(--gold)}main{position:relative;height:calc(100dvh - 76px)}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+aside{position:absolute;right:18px;top:18px;bottom:18px;width:310px;background:#f9edcf;color:var(--ink);border:4px solid #382d49;border-radius:19px;box-shadow:0 7px 0 #251f36,0 12px 30px #14142b55;display:flex;flex-direction:column;overflow:hidden}
+nav{background:#382d49;color:#ffebc9;padding:6px 6px 10px}nav button{flex:1;font-size:14px}nav button.active{background:#f9edcf}
+#paper{overflow:auto;padding:17px;flex:1;scrollbar-width:thin}#paper button{background:#ebdabb;color:var(--ink)}#paper button.active,#paper .primary{background:#483457;color:#fff1d3}
+#paper .primary{width:100%;padding:13px;font-size:16px;box-shadow:0 3px #261c35;margin:10px 0 5px}#paper .primary:hover{background:#395d56}
+#paper .label{color:#865937;margin-bottom:8px}.portrait{width:72px;height:72px;border-radius:50%;background:#443653;border:3px double #d5975d;flex:none}
+h2{font-size:23px;line-height:1.08}p{line-height:1.45;font-size:14px}i{font:italic 17px/1.35 Georgia;display:block;padding:13px 2px}
+hr{border:0;border-top:1px dashed #bd9f7b;margin:13px 0}.muted{font-size:13px;color:#715d62}.entry{display:flex;align-items:center;text-align:left;gap:9px;width:100%;margin:6px 0;font-size:14px}.entry span{flex:1}.entry em{font-style:normal;font-size:12px}.ok{color:#236651;font-weight:bold}
+footer{position:absolute;bottom:19px;left:calc((100% - 330px)/2);transform:translateX(-50%);background:#30283f;border:2px solid #746081;box-shadow:0 5px #17192c;border-radius:16px;padding:7px;gap:5px}
+footer button{min-width:76px;font-size:12px;padding:6px}footer svg{display:block;margin:0 auto 4px;width:29px;height:29px}footer span{color:#ffcf82}footer .active span{color:#633d35}
+#zoom,#hint,#toast{position:absolute;background:#292439ed;border-radius:12px;box-shadow:0 3px 0 #17192c66}#zoom{left:16px;bottom:20px;padding:4px;display:grid;gap:4px}#zoom button{padding:7px}#hint,#toast{max-width:calc(100% - 360px);top:16px;left:calc((100% - 330px)/2);transform:translateX(-50%);padding:10px 16px;text-align:center;font-size:14px;width:max-content;pointer-events:none}#hint b{color:var(--gold)}#toast{top:auto;bottom:116px;background:#fff1c9;color:#372e45;font-weight:bold}#toast:empty{display:none}
+dialog{background:#fff0cd;color:var(--ink);border:5px solid #463653;border-radius:18px;width:min(410px,94%);padding:24px}dialog::backdrop{background:#1e1738ac}dialog p{margin:14px 0}dialog button{color:white}
+@media(max-width:1050px){header .row{padding:0 3px}header{padding:0 10px}footer button{min-width:62px}footer{left:calc((100% - 277px)/2)}}
+@media(max-width:830px){header{height:58px;gap:4px}header small,header .brand,header .extra{display:none}header b{font-size:14px}header svg{width:18px}header .row{gap:4px}header button{padding:6px}h1{font-size:19px}main{height:calc(100dvh - 58px)}aside{top:59%;bottom:4px;left:4px;width:calc(100% - 8px);border-radius:12px}nav{padding:2px}nav button{padding:5px}#paper{padding:9px 14px}.portrait{width:48px;height:48px}i{font-size:15px;padding:6px 0}hr{margin:6px 0}footer{left:50%;bottom:42%;padding:3px}footer button{font-size:11px;min-width:54px;padding:3px}footer svg{width:20px;height:20px;margin:0 auto}#zoom{top:45px;bottom:auto;left:5px}#zoom button{padding:3px}#hint,#toast{left:50%;max-width:96%;font-size:12px;top:5px;padding:6px}#toast{top:auto;bottom:calc(42% + 58px)}}
+</style>
+<header id="bar"></header>
+<main><canvas id="world" aria-label="Cemetery. Drag to pan, scroll to zoom. Select a tile to inspect or build."></canvas>
+<div id="hint"></div><div id="zoom"></div><footer id="tools"></footer>
+<aside><nav id="tabs"></nav><section id="paper"></section></aside><div id="toast" role="status"></div></main>
+<dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id), C=$('world'), c=C.getContext('2d')
+const icons={
+coin:'<circle cx="12" cy="12" r="10" fill="#e79642" stroke="#ffe3a1"/><path d="M12 5l4 7-4 7-4-7Z" fill="#fff0a1"/>',
+star:'<path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fdba79"/>',
+soul:'<path d="M4 21V10a8 8 0 0116 0v11l-4-3-4 3-4-3Z" fill="#a9efd2" stroke="#a9efd2"/><path d="M9 9v2m6-2v2" stroke="#38324d"/>',
+flowers:'<path d="M12 22V10M5 15l7 6 7-6" stroke="#88ca87"/><path d="M12 5C6-4 1 9 7 9c-7 5 3 10 5 4 4 6 12-1 5-4 7-4-2-12-5-4Z" fill="#f3939f" stroke="#ffc6b1"/><circle cx="12" cy="9" r="2" fill="#ffe086"/>',
+lamp:'<path d="M12 21V3M8 21h8M5 8h14l-7-6Z"/><path d="M7 9h10l-2 7H9Z" fill="#ffcb67"/>',
+tree:'<path d="M12 22v-9"/><path d="M4 17l4-6H6l6-10 6 10h-2l4 6Z" fill="#70be99" stroke="#ace7ab"/>',
+path:'<path d="M2 15l8-4 8 4-8 5Zm6-7 6-3 6 3-6 3Z" fill="#dba77c"/>',
+clear:'<path d="M4 20l11-11M12 5l7 7 3-3-7-7ZM2 22l5-1-4-4Z"/>',
+grave:'<path d="M5 21V9a7 7 0 0114 0v12M2 21h20M12 7v9m-3-6h6"/>',
+pyre:'<path d="M12 2Q22 11 19 17C15 25 2 21 5 11l4 3Z" fill="#eb8457"/>',
+ship:'<path d="M2 15h20l-5 6H7ZM12 2v13M9 4l-6 8h6Zm6 1 5 7h-5Z"/>',
+crypt:'<path d="M2 9l10-6 10 6ZM5 10v10m14 0V10M2 21h20m-13 0v-6a3 3 0 016 0v6"/>',
+urn:'<path d="M7 4h10M5 7h14c0 7-5 8-4 14H9C10 15 5 14 5 7Z"/>',
+home:'<path d="M2 11l10-9 10 9M5 9v12h14V9"/>'
+}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">'+icons[k]+'</svg>'
+const items={grave:['Burial',35],pyre:['Open pyre',60],ship:['Ship funeral',115],urn:['Crematorium',170],crypt:['Catacombs',210],flowers:['Flowers',15],lamp:['Lantern',25],tree:['Cypress',30],path:['Path',5],clear:['Remove',0]}
+const cases=[
+['Agnes McTavish','83 · Librarian','grave','flowers','Somewhere among the flowers. I’ve spent quite enough time on shelves.'],
+['Bjørn Bell','46 · Accountant','ship','lamp','Let me sail into the light. Keep the receipt.'],
+['Dot Ashworth','91 · Baker','pyre','tree','A good hot fire and a little shade. I contain multitudes.'],
+['Sidney Vale','68 · Organist','crypt','lamp','Leave a light on. I still have three verses to go.'],
+['Rose Teale','77 · Tea merchant','urn','flowers','Scatter a few petals. Loose leaf, obviously.'],
+['Percy Moss','99 · Gardener','grave','tree','I should like to be useful to a tree for a change.'],
+['Ada Sparks','58 · Electrician','pyre','lamp','Two sources of light, please. I know what the wiring’s like.'],
+['Ivy Quill','72 · Novelist','crypt','flowers','Flowers at the entrance. No spoilers on the stone.'],
+['Kit Gale','61 · Harbourmaster','ship','flowers','A garland on the quay. And no one waving me back in.'],
+['Eddie Birch','80 · Carpenter','urn','tree','One last look at a fine bit of timber.']]
+const key='anttea.necropolis.v1', pos=(x,y)=>x+11*y, X=i=>i%11,Y=i=>Math.floor(i/11), range=Array.from({length:121},(_,i)=>i)
+const near=(a,b)=>Math.max(Math.abs(X(a)-X(b)),Math.abs(Y(a)-Y(b)))===1
+const shore=i=>X(i)==10||Y(i)==10
+function fresh(){
+ let tiles={}
+ for(let i of range){
+ let x=X(i),y=Y(i)
+ if((x===2&&y>=3&&y<=6)||(y===6&&x>=2)||(x===6&&y>=1)||(y===3&&x>=2&&x<=6))tiles[i]='path'
+ }
+ Object.assign(tiles,{24:'chapel',12:'pine',22:'pine',34:'maple',3:'pine',4:'maple',8:'pine',10:'maple',44:'pine',66:'maple',77:'pine',99:'pine',111:'maple',115:'pine',120:'pine',36:'lamp',57:'lamp',59:'flowers',81:'flowers',39:'path',74:'path',85:'lamp',17:'path',19:'tree',29:'old',30:'old',40:'old',45:'old',91:'old',92:'old'})
+ return {tiles,cash:260,rep:50,waiting:[0,1,2],jobs:[],done:[],next:3,won:false}
+}
+let g=fresh(),saved=true
+try{g=JSON.parse(localStorage.getItem(key))||g}catch{saved=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{saved=false}}
+let chosen=g.waiting[0],tab='Wishes',tool='',target=-1,hover=-1,speed=1,t=0,timeout,zoom=1,dx=0,dy=0
+function toast(s){$('toast').innerText=s;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').innerText='',3600)}
+function person(id){
+ let a=cases[id%10].slice()
+ if(id>=10){a[0]=['Mabel','Arthur','Elsie','Otis','Jean','Alfred','Olive','Pip','Cora','Hugh'][Math.floor(id/10+id)%10]+' '+['Snow','Moon','Black','Finch','King','Ford','Green','Wood','Hart','Day'][Math.floor(id/10+id*3)%10];a[1]='Estate client № '+(id+1)}
+ return a
+}
+const rite=()=>person(chosen)[2], wish=id=>person(id)[3], met=(id,i)=>range.some(j=>near(i,j)&&g.tiles[j]===wish(id))
+const fee=id=>({grave:85,ship:175,pyre:110,urn:95,crypt:100})[person(id)[2]]
+const peaceful=()=>g.done.filter(d=>d.peace).length
+const busy=i=>g.jobs.some(j=>j.i===i)
+function problem(i,k){
+ if(i<0)return 'Select a plot'
+ let old=g.tiles[i]
+ if(busy(i))return 'Ceremony in progress'
+ if(k==='clear')return ['flowers','tree','lamp','path'].includes(old)?'':'Only garden items and paths can be removed'
+ if(k==='ship'&&!shore(i))return 'Choose the lower shoreline'
+ if(old===k&&['urn','crypt'].includes(k))return ''
+ if(old)return 'That plot is occupied'
+ return ''
+}
+function cost(i,k){return k===g.tiles[i]?15:items[k][1]}
+function reset(){target=-1;tool='';hover=-1}
+function checkWin(){
+ if(!g.won&&peaceful()>=8){g.won=true;save();show('A quiet little victory','Eight souls have moved on. The council has awarded you a small brass plaque and permission to keep going.','Continue')}
+}
+function mend(){
+ for(let d of g.done)if(!d.peace&&met(d.id,d.i)){d.peace=true;g.rep=Math.min(100,g.rep+5);toast(person(d.id)[0]+' can finally rest. +5 reputation')}
+ checkWin()
+}
+function place(i){
+ let k=tool
+ if(!k){if(i>=0){target=i;tab='Estate';render()}return}
+ let err=problem(i,k)
+ if(err)return toast(err)
+ if(k===rite()){target=i;render();return}
+ if(g.cash<cost(i,k))return toast('Insufficient funds')
+ if(k==='clear'){g.cash+=Math.floor(items[g.tiles[i]][1]/2);delete g.tiles[i]}
+ else {g.cash-=cost(i,k);g.tiles[i]=k;mend()}
+ save();render()
+}
+function dispatch(){
+ let k=rite(),i=target,price=cost(i,k)
+ if(problem(i,k)||g.cash<price||!g.waiting.includes(chosen))return
+ g.cash-=price;g.tiles[i]=k
+ g.jobs.push({id:chosen,i,elapsed:0,route:route(i)})
+ g.waiting=g.waiting.filter(j=>j!==chosen);g.waiting.push(g.next++)
+ chosen=g.waiting[0];reset();save();render();toast('Procession departing from the chapel')
+}
+function route(to){
+ let dist=range.map(()=>Infinity),prev=[],open=new Set(range);dist[24]=0
+ while(open.size){
+ let a=[...open].reduce((a,b)=>dist[a]<dist[b]?a:b);open.delete(a)
+ if(a===to)break
+ for(let b of [a-1,a+1,a-11,a+11])if(open.has(b)&&near(a,b)){
+ let n=dist[a]+(g.tiles[b]==='path'?1:g.tiles[b]?10:2.4)
+ if(n<dist[b]){dist[b]=n;prev[b]=a}
+ }}
+ let r=[];for(let a=to;a!==undefined;a=prev[a])r.unshift(a)
+ return r
+}
+function duration(j){return j.route.length*.62+5}
+function tick(dt){
+ for(let j of [...g.jobs]){
+ j.elapsed+=dt
+ if(j.elapsed<duration(j))continue
+ let peace=met(j.id,j.i),k=person(j.id)[2],pay=fee(j.id)+(peace?35:0)
+ g.cash+=pay;g.rep=Math.max(0,Math.min(100,g.rep+(peace?5:-6)))
+ if(k==='ship'||k==='pyre')delete g.tiles[j.i]
+ g.done.unshift({id:j.id,i:j.i,peace,pay});g.jobs.splice(g.jobs.indexOf(j),1)
+ toast(person(j.id)[0]+(peace?' rests peacefully':' is haunting the plot')+' · +£'+pay)
+ save();render();checkWin()
+ }}
+function portrait(id){
+return '<svg class="portrait" viewBox="0 0 72 72"><circle cx="36" cy="36" r="31" fill="#584669"/><path d="M12 57Q17 51 17 33C17 7 55 7 55 33Q55 51 62 56Q57 63 49 56Q42 64 35 56Q27 64 23 56Q15 61 12 57" fill="#a4e2d4"/><path d="M18 53Q21 47 20 32C20 11 53 10 52 33Q52 47 55 51Q35 58 18 53" fill="#d6fff0"/><path d="M28 33v3m15-3v3" stroke="#302c44" stroke-width="4" stroke-linecap="round"/><path d="M33 40q3 3 6 0" fill="none" stroke="#302c44"/><path d="M22 40h5m17 0h5" stroke="#f6a695" stroke-width="3"/>'+
+(id%3===0?'<g fill="none" stroke="#614462" stroke-width="2"><circle cx="28" cy="35" r="7"/><circle cx="44" cy="35" r="7"/><path d="M35 34h2"/></g><path d="M32 16Q12 4 19 22Q26 24 32 16Q38 4 42 16L39 22Z" fill="#ee8c79"/>':id%3===1?'<path d="M18 26L9 9 24 18Q36 2 48 18L63 9 54 26Z" fill="#dfa95e"/>':'<path d="M11 24Q37 20 58 24M24 21L26 8H46L48 21" stroke="#b57583" stroke-width="6"/>')+'</svg>'
+}
+function select(id){chosen=id;tab='Wishes';reset();render()}
+function pick(k){tool=tool===k?'':k;target=-1;tab='Wishes';render()}
+function page(s){tab=s;reset();render()}
+function pace(n){speed=n;render()}
+function show(title,body,action='Got it',more=''){
+ $('modal').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button onclick="$(&quot;modal&quot;).close()">'+action+'</button> '+more
+ $('modal').showModal()
+}
+function help(){
+ show('The caretaker’s handbook','Help eight souls rest. Choose a client and their funeral, then select a glowing plot and confirm. Processions favour paths but can cross grass.<br><br>Place the requested garden item on any of the eight neighbouring squares before the ceremony ends for £35 extra and +5 reputation. Miss it and lose 6 reputation. Add it later to release the ghost and recover 5.<br><br>Graves stay forever. Reuse a crematorium or catacombs for £15. Pyres and ships free their plots. Remove garden items for half price.<br><br>Drag to pan, scroll to zoom. Escape cancels and Space pauses. '+(saved?'Progress saves in this browser.':'Browser storage unavailable.'),'Back','<button onclick="restart()">New estate</button>')
+}
+function restart(){show('Start over?','This will erase the current estate.','Cancel','<button onclick="g=fresh();select(0);pace(1);centre();save();$(&quot;modal&quot;).close()">Erase & restart</button>')}
+function render(){
+ $('bar').innerHTML='<div class="brand">'+icon('grave').replace('<svg','<svg style="width:43px;height:43px"')+'</div><h1>Necropolis<small>Last Wish</small></h1><div class="spacer"></div>'+
+ [['coin','Funds','£'+g.cash],['star','Reputation',g.rep],['soul','At rest',peaceful()+' / 8']].map(([k,l,v])=>'<div class="row">'+icon(k)+'<div><small>'+l+'</small><b>'+v+'</b></div></div>').join('')+
+ '<div class="spacer"></div>'+[0,1,3].map((n,i)=>'<button title="'+['Pause','Normal speed','Fast forward'][i]+'" class="'+(speed===n?'active':'')+'" onclick="pace('+n+')">'+['Ⅱ','1×','3×'][i]+'</button>').join('')+'<button onclick="help()" aria-label="Help">?</button>'
+ $('tools').innerHTML=['flowers','lamp','tree','path','clear'].map(k=>`<button onclick="pick('${k}')" class="${tool===k?'active':''}">${icon(k)}${items[k][0]} <span>${k==='clear'?'':'£'+items[k][1]}</span></button>`).join('')
+ $('tabs').innerHTML=['Wishes','Estate'].map(k=>`<button class="${tab===k?'active':''}" onclick="page('${k}')">${k} · ${k==='Wishes'?g.waiting.length:g.done.length}</button>`).join('')
+ let k=rite(),[name,bio,,w,quote]=person(chosen),p='',sel=tool===k&&target>=0
+ let message=!tool?'Plan a funeral · help eight souls rest':tool==='clear'?'Remove a garden item or path':tool===k?(sel?'Confirm your plot or pick another':k==='ship'?'Choose a glowing shoreline plot':'Gold plots fulfil the wish · green plots need decoration'):'Place '+items[tool][0].toLowerCase()+' · select tool again to finish'
+ $('hint').innerHTML=(!speed?'<b>Paused</b> · ':'')+(tab==='Estate'?'Select any plot to inspect it':message)
+ let jobs=g.jobs.map(j=>`<button class="entry" onclick="focusPlot(${j.i})">${icon(person(j.id)[2])}<span>${person(j.id)[0]}</span><em id="timer${j.id}"></em></button>`).join('')
+ if(tab==='Wishes'){
+ p=`<div class="label">Last wish &nbsp; № ${String(chosen+1).padStart(3,'0')}</div><div class="row">${portrait(chosen)}<div><h2>${name}</h2><p class="muted">${bio}</p></div></div><i>“${quote}”</i>
+ <div class="row">${icon(k)}<b>${items[k][0]}</b><div class="spacer"></div>Fee £${fee(chosen)}</div>
+ <div class="row" style="margin-top:8px">${icon(w)}<b>${items[w][0]} nearby</b><div class="spacer"></div><span class="ok">+£35</span></div>`
+ let price=cost(target,k)
+ if(sel)p+=`<hr><p>${met(chosen,target)?'<b class="ok">✓ Wish fulfilled here</b>':'No '+items[w][0].toLowerCase()+' nearby. A ghost may stay.'}</p><button class="primary" onclick="dispatch()" ${price>g.cash?'disabled':''}>${price>g.cash?'Need £'+price:'Start procession · £'+price}</button><button onclick="pick(rite())">Cancel</button>`
+ else p+=`<button class="primary" onclick="pick(rite())">${tool===k?'Cancel placement': 'Plan '+items[k][0].toLowerCase()+' · £'+items[k][1]}</button>
+ <p class="muted">${({grave:'Permanent plot. Add flowers, lanterns or trees on neighbouring tiles to meet wishes.',ship:'Use the lower shore. The ship sails away.',pyre:'The plot clears after the fire.',urn:'Build once or reuse for £15.',crypt:'Build once or reuse for £15.'})[k]}</p>`
+ p+='<hr><div class="label">Waiting room</div>'+g.waiting.filter(id=>id!==chosen).map(id=>`<button class="entry" onclick="select(${id})">${icon(person(id)[2])}<span>${person(id)[0]}</span><em>${items[person(id)[2]][0]} ›</em></button>`).join('')
+ if(jobs)p+='<hr><div class="label">In procession</div>'+jobs
+ if(!g.jobs.length&&g.waiting.every(id=>items[person(id)[2]][1]>g.cash))p+='<button class="entry" onclick="g.cash+=120;g.rep=Math.max(0,g.rep-5);save();render()">Council grant +£120 · −5 rep</button>'
+ }else{
+ let s=g.tiles[target]
+ p='<h2>'+(target<0?'Estate register':items[s]?.[0]||({chapel:'The chapel',old:'Historic grave',maple:'Old maple',pine:'Old pine'})[s]||'Open ground')+'</h2>'
+ if(target>=0)p+='<p>Plot '+(X(target)+1)+' · '+(Y(target)+1)+'</p>'
+ if(jobs)p+='<hr><div class="label">In procession</div>'+jobs
+ p+='<hr><div class="label">'+(target<0?'All services':'Services on this plot')+'</div>'
+ p+=g.done.filter(d=>target<0||target===d.i).map(d=>`<button class="entry" onclick="focusPlot(${d.i})">${icon(person(d.id)[2])}<span>${person(d.id)[0]}<br><em>${d.peace?'At rest':'Haunting · needs '+items[wish(d.id)][0]}</em></span>£${d.pay}</button>`).join('')||'<p>No completed services yet.</p>'
+ if(target>=0)p+='<hr><button onclick="page(&quot;Estate&quot;)">All services</button>'
+ }
+ $('paper').innerHTML=p
+}
+// Miniature scenery, drawn in local coordinates at each tile's centre.
+const ink='#342944',stone=['#e2c8ac','#b59c9e','#807491'],slate=['#a995bd','#786688','#504768']
+function poly(f,...a){c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fill()}
+function oval(x,y,w,h,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function line(x,y,a,b,w,f){c.strokeStyle=f;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
+function at(x,y,fn,s=1){c.save();c.translate(x,y);c.scale(s,s);fn();c.restore()}
+function tile(y,w,f){poly(f,-w,y,0,y-w/2,w,y,0,y+w/2)}
+function box(y,w,h,p){
+ poly(p[1],-w,y,-w,y-h,0,y-h+w/2,0,y+w/2)
+ poly(p[2],0,y+w/2,0,y-h+w/2,w,y-h,w,y)
+ tile(y-h,w,p[0])
+}
+const gold='#ffd47d',shade='#243d4555',wood=['#d69054','#985644','#57394a']
+function glow(x,y,r){
+ let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,'#ffcf6699');a.addColorStop(1,'#ffaa3600');oval(x,y,r,r,a)
+}
+function light(){
+ box(0,7,5,slate);rect(-2,-29,4,26,ink);rect(-6,-40,12,14,ink);rect(-4,-38,8,10,gold);rect(-3,-37,4,8,'#fffad3')
+ poly(ink,-9,-40,0,-48,9,-40);oval(0,-48,2,2,gold);glow(0,-32,24)
+}
+function pine(h){
+ rect(-4,-21,8,24,'#593c46')
+ for(let i=0;i<3;i++){
+ let y=-6-i*h*.22,w=h*(.26-i*.037),top=y-h*.56
+ poly(['#204951','#22565a','#2c6262'][i],-w,y,0,top,w,y,3,y+7)
+ poly(['#31715f','#39816b','#519572'][i],-w,y,0,top,2,y+6,-w*.6,y+3)
+ poly('#84aa69',-w,y,0,top,-w*.58,y-3)
+ }}
+function maple(){
+ line(0,3,0,-59,9,'#603746');line(0,-14,-19,-45,5,'#603746');line(0,-23,19,-50,4,'#603746')
+ for(let [x,y,r] of [[0,-49,29],[17,-41,17],[-19,-45,19],[6,-63,20],[-8,-59,17]]){
+ oval(x,y,r,r*.93,'#a84648');oval(x-2,y-5,r*.94,r*.8,'#dd6544');oval(x-5,y-9,r*.78,r*.64,'#f59149');oval(x-9,y-13,r*.42,r*.34,'#ffbd5c')
+ }}
+function grave(old){
+ box(3,15,4,slate)
+ rect(-10,-19,20,21,'#615972');oval(0,-19,10,10,'#615972');rect(-10,-20,16,21,old?'#aa9c95':'#e1d2b6');oval(-2,-20,8,8,old?'#b8ada5':'#e1d2b6')
+ rect(-3,-24,2,10,'#73677a');rect(-6,-21,8,2,'#73677a');rect(-7,-9,10,1.6,'#877588');rect(-6,-6,8,1.6,'#877588')
+ if(!old)flowers(7,3,.5)
+}
+function flowers(x=0,y=0,s=1){
+ at(x,y,()=>{for(let i=0;i<10;i++){
+ let a=Math.sin(i*3.8)*16,b=Math.cos(i*3.8)*6
+ oval(a,b,7,5,'#32654f');oval(a-1,b-3,6,4,'#68a453')
+ oval(a,b-7,4,4,['#fff3b2','#ff917d','#ea7198'][i%3]);oval(a-1,b-8,1.8,1.8,'#ffdb79')
+ }},s)
+}
+function roof(y,w,h){
+ tile(y+3,w,ink)
+ poly('#554574',-w,y,0,y-h,w,y,0,y+w/2)
+ poly('#83609a',-w,y,0,y-h,0,y+w/2)
+ poly('#ab80b8',-w,y,0,y-h,-w*.69,y-1)
+ for(let i=1;i<=4;i++){
+ let a=i/5,b=y-h*(1-a);line(-a*w,b,0,b+a*w/2,1.3,'#674e82');line(0,b+a*w/2,w*a,b,1.4,'#40365c')
+ }}
+function arch(x,y,r,h){
+ oval(x,y-h,r,r,ink);rect(x-r,y-h,r*2,h,ink);oval(x,y-h,r-2,r-2,gold);rect(x-r+2,y-h,r*2-4,h-2,'#ffac52');rect(x-1,y-h-r+2,2,h+r,ink);rect(x-r,y-h+2,r*2,2,ink);glow(x,y-h/2,18)
+}
+function church(){
+ box(0,55,9,slate);box(-9,49,51,stone);roof(-60,56,49)
+ for(let x of [-37,-20,18,35])arch(x,-6-Math.abs(x)/2+16,6,20)
+ at(-12,3,()=>{box(0,24,90,stone);box(-83,26,6,slate);roof(-89,33,55)
+ rect(-2,-166,4,25,ink);rect(-9,-160,18,3,ink);oval(0,-166,3,3,gold)
+ oval(0,-67,13,13,ink);oval(0,-67,10,10,'#ffe5ac');line(0,-67,0,-75,2,ink);line(0,-67,6,-65,2,ink)
+ oval(0,-24,13,13,ink);rect(-13,-24,26,30,ink);oval(0,-23,10,10,'#995244');rect(-10,-23,20,28,'#995244');rect(-1,-32,2,36,ink);oval(-4,-10,1.6,1.6,gold);oval(4,-10,1.6,1.6,gold)
+ })
+ for(let j=0;j<3;j++)rect(-30,8+j*4,36,4,j%2?'#9b8195':'#dac0a8')
+ at(31,14,light,.8);flowers(-37,10,.7)
+}
+function facility(k){
+ box(0,32,7,slate);box(-7,28,31,stone)
+ if(k==='urn'){at(15,-43,()=>{box(0,8,37,wood);box(-36,10,5,slate)
+ for(let j=0;j<4;j++){let a=(j*9+t*8)%36;oval(Math.sin(a*.2)*4,-42-a,3+a*.18,5+a*.14,'rgba(230,222,240,'+(.6-a/65)+')')}});roof(-38,33,29);arch(0,5,10,15)}
+ else{box(-38,34,6,slate);roof(-44,31,18);rect(-9,-15,18,20,ink);oval(0,-15,9,9,ink);for(let x of [-20,20])rect(x-3,-33,6,33,'#e5d2b7');rect(-2,-69,4,13,ink);rect(-6,-66,12,3,ink)}
+}
+function fire(){
+ for(let j=0;j<7;j++){let x=Math.sin(j*13)*16,y=-35+Math.sin(j+t*8)*9;poly('#ff7c39',x-7,-9,x,y,x+8,-9);oval(x,-14,5,9,gold)}
+ glow(0,-19,36)
+}
+function boat(){
+ poly('#583445',-39,-18,-18,2,18,2,39,-18,0,-12)
+ line(-38,-18,0,-12,3,gold);line(0,-12,39,-18,3,gold)
+ rect(-2,-65,4,52,ink)
+ for(let j=0;j<6;j++){let x=-21+j*7;poly(j%2?'#b64951':'#ffe4b6',x,-59,x+7,-59,x+10,-26,x+3,-26)}
+ for(let j=-1;j<=1;j++){oval(j*11,-8,5,5,'#e9a054');oval(j*11,-8,2,2,ink)}
+}
+function sprite(k,i){
+ if(!k||k==='path')return
+ oval(3,3,k==='chapel'?49:21,k==='chapel'?23:9,shade)
+ switch(k){
+ case 'pine':pine(65+i%5*9);break
+ case 'maple':maple();break
+ case 'tree':pine(55);break
+ case 'lamp':light();break
+ case 'flowers':flowers();break
+ case 'old':case 'grave':grave(k==='old');break
+ case 'chapel':church();break
+ case 'crypt':case 'urn':facility(k);break
+ case 'ship':box(0,29,6,wood);boat();break
+ case 'pyre':for(let j=0;j<4;j++)box(-5*j,21-j*2,4,wood);break
+ }}
+function ghost(x,y,id){
+ oval(x,y,11,4,shade)
+ at(x,y-14+4*Math.sin(t*2+id),()=>{
+ oval(0,-9,11,11,'#dcfff3');rect(-11,-9,22,13,'#dcfff3')
+ for(let j=-1;j<=1;j++)oval(j*7,4,4,4,'#b3efdd')
+ for(let j of [-1,1]){oval(j*4,-9,1.6,2.6,ink);oval(j*7,-5,2,1,'#fd99a3')}
+ if(id%3===0)for(let j of [-1,1]){c.strokeStyle=ink;c.lineWidth=1;c.beginPath();c.arc(j*4,-9,4,0,7);c.stroke()}
+ })
+}
+function mourner(x,y,id){
+ oval(x,y,8,3,shade);at(x,y+Math.sin(t*10+id)*1.5,()=>{
+ rect(-5,-6,3,6,ink);rect(2,-6,3,6,ink);poly(id%2?'#554068':'#363451',-8,-4,-5,-17,5,-17,8,-4)
+ oval(0,-20,8,8,id%3?'#efb781':'#b87c64');rect(-5,-20,2,3,ink);rect(2,-20,2,3,ink)
+ rect(-10,-25,20,3,ink);rect(-6,-33,12,9,ink);rect(-6,-27,12,2,'#996584')
+ })
+}
+let W,H,ox,oy,S,mobile
+const pt=i=>[(X(i)-Y(i))*44,(X(i)+Y(i)-10)*22]
+function view(){
+ mobile=innerWidth<=830
+ let w=mobile?W:W-330,h=mobile?H*.59:H
+ S=Math.min((w-12)/990,(h-(mobile?84:135))/620)*zoom
+ S=Math.max(.23,S);ox=w/2+dx;oy=h/2+dy+16*S-(mobile?14:26)
+}
+function resize(){W=C.clientWidth;H=C.clientHeight;let d=Math.min(2,devicePixelRatio);C.width=W*d;C.height=H*d;view()}
+function centre(){dx=dy=0;zoom=1;view()}
+function magnify(n){zoom=Math.max(.7,Math.min(3.2,zoom*n));view()}
+function focusPlot(i){reset();target=i;tab='Estate';centre();zoom=1.45;view();dx=-pt(i)[0]*S;dy=-pt(i)[1]*S;view();render()}
+$('zoom').innerHTML='<button onclick="magnify(1.2)">＋</button><button aria-label="Centre estate" onclick="centre()">'+icon('home')+'</button><button onclick="magnify(.83)">−</button>'
+const rnd=j=>Math.abs(Math.sin(j*73.46+38)*9271)%1
+const order=range.slice().sort((a,b)=>pt(a)[1]-pt(b)[1])
+function terrain(i){
+ let k=g.tiles[i],path=k==='path',x=X(i),y=Y(i)
+ if(shore(i)){box(26,44.4,26,['#5f8865','#745758','#53465b']);box(8,44.4,8,['#5f8865','#537651','#365c50'])}
+ tile(0,44.45,['#80a76a','#88b074','#79a16a','#8eb271'][i%4])
+ if(path){
+ tile(0,44.4,'#c89972');tile(-1,42,'#e7c28d')
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)at(14*(a-b),0,()=>tile(7*(a+b)-1,13,'#'+['edcd98','dfb686','f1d29d'][Math.floor(rnd(i+a+b)*3)]))
+ }else{
+ for(let j=0;j<10;j++){
+ let a=(rnd(i*33+j)-.5)*36,b=(rnd(i*72+j)-.5)*35,u=a-b,v=(a+b)/2
+ line(u,v,u+1,v-3,1.7,j%2?'#b4ca72':'#669560')
+ if(j===4&&i%3===1)oval(u,v-4,2,2,'#ffe3a0')
+ }}
+ if((x===0||y===0)&&!path){
+ for(let j=-2;j<=2;j++)at((x===0?-1:1)*(22+j*9),-11+j*4.5,()=>{box(0,9,12,slate);box(-12,10,4,stone)})
+ }
+ if(tool&&!problem(i,tool)){
+ let happy=tool===rite()&&met(chosen,i)
+ tile(0,42,happy?'#fff2a2aa':'#a9ffe17a');tile(0,37,happy?'#d1cf65':'#77b888')
+ if(happy)oval(0,0,5,3,'#fffaca')
+ }
+ if(tool===rite()&&k===wish(chosen)){oval(0,0,26,13,'#fff8b1') }
+ if(i===target||i===hover){tile(0,44,tool&&problem(i,tool)?'#fb868d':'#fff2ba');tile(0,39,'#bdac75')}
+}
+function animate(j){
+ let r=j.route,a=j.elapsed/.62
+ function where(n){
+ let u=Math.min(r.length-1,Math.max(0,n)),l=Math.floor(u),b=pt(r[l]),d=pt(r[Math.min(l+1,r.length-1)])
+ return b.map((v,i)=>v+(d[i]-v)*(u-l))
+ }
+ let [x,y]=where(a),end=a>=r.length,[u,v]=pt(j.i),k=g.tiles[j.i]
+ for(let m=1;m<=5;m++){
+ let [b,d]=where(a-m*.52)
+ if(a>m*.52)mourner(b+(m%2?9:-9)+(end?(m-3)*14:0),d+(end?24:5),m)
+ }
+ if(!end)at(x,y-10,()=>{box(0,15,9,wood);rect(-2,-15,3,11,gold);rect(-6,-12,11,3,gold)})
+ let last=Math.max(0,j.elapsed-duration(j)+3)
+ if(end&&k==='pyre')at(u,v-4,fire)
+ if(end&&k==='ship'&&last>0)at(u+(X(j.i)===10?1:-1)*last*39,v+last*21,boat)
+ ghost(x+23,y-16-(met(j.id,j.i)?last*30:0),j.id)
+}
+function draw(){
+ let d=C.width/W;c.setTransform(d,0,0,d,0,0)
+ let sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#254856');sky.addColorStop(.58,'#38777a');sky.addColorStop(1,'#203d53');c.fillStyle=sky;c.fillRect(0,0,W,H)
+ for(let i=0;i<340;i++){
+ let x=rnd(i)*W+8*Math.sin(t*.5+i),y=rnd(499+i)*H
+ oval(x,y,4+rnd(i+77)*15,1,'#89d6bc32')
+ if(i%13===0){oval(x,y,10,4,'#286057');oval(x-2,y-1,8,3,'#659863');if(i%3)oval(x,y-4,3,2,'#ffb7ac')}
+ }
+ c.translate(ox,oy);c.scale(S,S)
+ tile(31,504,'#81cbbb77');tile(31,498,'#345f6c');tile(25,490,'#a1e6cf88')
+ for(let i of order)at(...pt(i),()=>terrain(i))
+ for(let i of order)at(...pt(i),()=>{
+ let k=g.tiles[i]
+ if(k==='ship'&&g.jobs.some(j=>j.i===i&&j.elapsed>duration(j)-3))box(0,29,6,wood)
+ else sprite(k,i)
+ if(tool&&tool!=='clear'&&(i===target||i===hover)&&!problem(i,tool)){c.globalAlpha=.65;sprite(tool,i)}
+ })
+ for(let j of g.jobs)animate(j)
+ for(let j of g.done)if(!j.peace){let [x,y]=pt(j.i);ghost(x+Math.sin(t+j.id)*18,y-12,j.id)}
+ let [a,b]=pt(24)
+ ghost(a+50,b+29,chosen)
+ for(let m=0;m<3;m++){
+ let [x,y]=pt([61,71,38][m]);mourner(x+Math.sin(t*.53+m)*37,y+Math.sin(t*.53+m)*18,m)
+ }
+ for(let i=0;i<34;i++){let x=rnd(i)*950-475,y=(rnd(i+1)*620+t*13)%620-340;oval(x+Math.sin(i+t)*12,y,3,1.6,'#ffc767b8')}
+}
+function hit(e){
+ let a=(e.offsetX-ox)/S/88,b=(e.offsetY-oy)/S/44+5,x=Math.round(b+a),y=Math.round(b-a)
+ return x<0||x>10||y<0||y>10?-1:pos(x,y)
+}
+let drag
+C.onpointerdown=e=>{if(e.button)return;drag=[e.clientX,e.clientY,dx,dy];C.setPointerCapture(e.pointerId)}
+C.onpointermove=e=>{
+ if(!drag){hover=hit(e);return}
+ let x=e.clientX-drag[0],y=e.clientY-drag[1]
+ if(Math.hypot(x,y)>5||drag[4]){drag[4]=1;dx=drag[2]+x;dy=drag[3]+y;view()}
+}
+C.onpointerup=e=>{if(drag&&!drag[4])place(hit(e));drag=null}
+C.onpointercancel=()=>drag=null
+C.onpointerleave=()=>hover=-1
+C.oncontextmenu=e=>{e.preventDefault();reset();render()}
+C.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.1:.91)}
+onkeydown=e=>{if($('modal').open)return;if(e.key==='Escape'){reset();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
+onresize=resize
+onpagehide=save
+let before=performance.now()
+function frame(now){
+ let dt=Math.min(.1,(now-before)/1000)*speed;before=now
+ if(!$('modal').open&&dt){t+=dt;tick(dt)}
+ for(let j of g.jobs){let el=$('timer'+j.id);if(el)el.innerText=Math.ceil(duration(j)-j.elapsed)+'s'}
+ draw();requestAnimationFrame(frame)
+}
+resize();render();requestAnimationFrame(frame)
+</script>
+</html>
