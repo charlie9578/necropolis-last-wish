@@ -2,202 +2,338 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Necropolis · Last Wish</title>
+<title>Necropolis • Last Wish</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#201c32;color:#fff3d8;font:15px system-ui;overflow:hidden;--ink:#352844;--gold:#ffce73;--mint:#a9efd2}
-button{font:inherit;font-weight:650;border:0;cursor:pointer;background:#403651;color:inherit;border-radius:10px;padding:9px 12px;transition:.14s}button:hover{filter:brightness(1.16);translate:0 -1px}button:active{translate:0 1px}button:disabled{opacity:.55;cursor:default}button.active{background:var(--gold);color:var(--ink)}
-header,nav,.row,footer{display:flex;align-items:center;gap:9px}header{height:76px;padding:0 22px;background:#282139;border-bottom:2px solid #584765;box-shadow:0 4px 14px #17203750;position:relative;z-index:2}
-h1,h2,p{margin:0}h1,h2{font: bold 27px Georgia,serif}h1{line-height:.95;letter-spacing:-1px}small,.label{display:block;font:bold 11px system-ui;letter-spacing:1.6px;text-transform:uppercase}h1 small{color:var(--gold);letter-spacing:4px;margin:5px 0 0 4px}
-.spacer{flex:1}header b{font-size:19px}header .row{padding:0 14px}header small{color:#c8bbd2;letter-spacing:1px;font-size:10px}
-svg{width:24px;height:24px;vertical-align:middle;flex:none}header svg{color:var(--gold)}main{position:relative;height:calc(100dvh - 76px)}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-aside{position:absolute;right:18px;top:18px;bottom:18px;width:310px;background:#f9edcf;color:var(--ink);border:4px solid #382d49;border-radius:19px;box-shadow:0 7px 0 #251f36,0 12px 30px #14142b55;display:flex;flex-direction:column;overflow:hidden}
-nav{background:#382d49;color:#ffebc9;padding:6px 6px 10px}nav button{flex:1;font-size:14px}nav button.active{background:#f9edcf}
-#paper{overflow:auto;padding:17px;flex:1;scrollbar-width:thin}#paper button{background:#ebdabb;color:var(--ink)}#paper button.active,#paper .primary{background:#483457;color:#fff1d3}
-#paper .primary{width:100%;padding:13px;font-size:16px;box-shadow:0 3px #261c35;margin:10px 0 5px}#paper .primary:hover{background:#395d56}
-#paper .label{color:#865937;margin-bottom:8px}.portrait{width:72px;height:72px;border-radius:50%;background:#443653;border:3px double #d5975d;flex:none}
-h2{font-size:23px;line-height:1.08}p{line-height:1.45;font-size:14px}i{font:italic 17px/1.35 Georgia;display:block;padding:13px 2px}
-hr{border:0;border-top:1px dashed #bd9f7b;margin:13px 0}.muted{font-size:13px;color:#715d62}.entry{display:flex;align-items:center;text-align:left;gap:9px;width:100%;margin:6px 0;font-size:14px}.entry span{flex:1}.entry em{font-style:normal;font-size:12px}.ok{color:#236651;font-weight:bold}
-footer{position:absolute;bottom:19px;left:calc((100% - 330px)/2);transform:translateX(-50%);background:#30283f;border:2px solid #746081;box-shadow:0 5px #17192c;border-radius:16px;padding:7px;gap:5px}
-footer button{min-width:76px;font-size:12px;padding:6px}footer svg{display:block;margin:0 auto 4px;width:29px;height:29px}footer span{color:#ffcf82}footer .active span{color:#633d35}
-#zoom,#hint,#toast{position:absolute;background:#292439ed;border-radius:12px;box-shadow:0 3px 0 #17192c66}#zoom{left:16px;bottom:20px;padding:4px;display:grid;gap:4px}#zoom button{padding:7px}#hint,#toast{max-width:calc(100% - 360px);top:16px;left:calc((100% - 330px)/2);transform:translateX(-50%);padding:10px 16px;text-align:center;font-size:14px;width:max-content;pointer-events:none}#hint b{color:var(--gold)}#toast{top:auto;bottom:116px;background:#fff1c9;color:#372e45;font-weight:bold}#toast:empty{display:none}
-dialog{background:#fff0cd;color:var(--ink);border:5px solid #463653;border-radius:18px;width:min(410px,94%);padding:24px}dialog::backdrop{background:#1e1738ac}dialog p{margin:14px 0}dialog button{color:white}
-@media(max-width:1050px){header .row{padding:0 3px}header{padding:0 10px}footer button{min-width:62px}footer{left:calc((100% - 277px)/2)}}
-@media(max-width:830px){header{height:58px;gap:4px}header small,header .brand,header .extra{display:none}header b{font-size:14px}header svg{width:18px}header .row{gap:4px}header button{padding:6px}h1{font-size:19px}main{height:calc(100dvh - 58px)}aside{top:59%;bottom:4px;left:4px;width:calc(100% - 8px);border-radius:12px}nav{padding:2px}nav button{padding:5px}#paper{padding:9px 14px}.portrait{width:48px;height:48px}i{font-size:15px;padding:6px 0}hr{margin:6px 0}footer{left:50%;bottom:42%;padding:3px}footer button{font-size:11px;min-width:54px;padding:3px}footer svg{width:20px;height:20px;margin:0 auto}#zoom{top:45px;bottom:auto;left:5px}#zoom button{padding:3px}#hint,#toast{left:50%;max-width:96%;font-size:12px;top:5px;padding:6px}#toast{top:auto;bottom:calc(42% + 58px)}}
+*{box-sizing:border-box}
+:root{--gold:#dfbc80;--muted:#b3b6ac;--edge:#504d43;--red:#ec9a81;--green:#99c9b4;--panel:#181e21;--side:310px}
+body{background:#111719;color:#efe5ce;margin:0;font:14px/1.4 system-ui;overflow:hidden}
+header,nav,.row,footer,#camera{display:flex;align-items:center;gap:9px}
+header{height:76px;background:linear-gradient(#202629,#15191c);border-bottom:1px solid #88714e;padding:0 22px;gap:22px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 23px Georgia,serif}h1{font-size:26px;letter-spacing:3px;text-transform:uppercase;line-height:1.1}h1 small{text-align:center;letter-spacing:6px;margin-top:4px}small{display:block;letter-spacing:1.8px;text-transform:uppercase;font:600 10px system-ui;color:var(--gold)}b{font-weight:600}
+header strong{font:21px Georgia}header>div:not(.row){border-left:1px solid var(--edge);padding-left:20px}
+.space{flex:1}button{font:inherit;color:inherit;cursor:pointer;background:#242c30;border:1px solid #494b44;border-radius:3px;padding:8px 11px;text-align:left}
+button:hover{background:#343d3e;border-color:var(--gold)}button.active,.active{background:#40382c;border-color:#d1a86a;color:#ffe0a0}
+button:disabled{opacity:.55;cursor:default}svg{width:26px;height:26px;color:var(--gold);flex:none;vertical-align:middle}
+main{height:calc(100dvh - 76px);display:grid;grid-template-columns:1fr var(--side)}
+#scene{position:relative;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid #756245;min-height:0}
+nav{gap:0}nav button{flex:1;text-align:center;padding:13px 0;border-radius:0}
+#paper{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#615344 transparent;padding:15px}
+#paper small{margin:13px 0 6px}#paper small:first-child{margin-top:0}
+p,.muted,em{font-size:13px;color:var(--muted);font-style:normal}
+.entry{display:flex;align-items:center;width:100%;gap:11px;margin:5px 0;padding:9px 10px}
+.entry span{flex:1}.entry em{display:block;font-size:12px}.entry strong,.gold{color:var(--gold)}.good{color:var(--green)}.bad{color:var(--red)}
+#guide,#inspect,#camera,#notice,#hover{position:absolute;background:#141b1efa;border:1px solid #806845;box-shadow:0 5px 18px #070c10aa;border-radius:3px}
+#guide{left:15px;top:14px;padding:10px 15px;max-width:calc(100% - 168px);pointer-events:none}
+#guide b{color:var(--gold);margin-right:8px}
+#camera{right:14px;top:14px;gap:0}
+#camera button{font-size:17px;padding:7px 10px}
+#inspect{bottom:15px;left:15px;right:15px;padding:12px 16px;border-left:3px solid var(--gold)}
+#inspect h3{font-size:19px;margin-bottom:4px}#inspect button{padding:7px 10px}
+#inspect .row{flex-wrap:wrap}
+#hover,#notice{pointer-events:none;padding:7px 11px;color:#ffe1a8;font-size:13px;z-index:2}
+#notice{top:83px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%}
+#notice:empty,#hover:empty{display:none}
+footer{padding:11px 14px;border-top:1px solid var(--edge);justify-content:space-between;font-size:12px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--edge);margin:14px 0}dialog{max-width:min(94%,480px);background:#1c2326;color:#eee1c7;border:1px solid #af935f;padding:25px}dialog::backdrop{background:#060b10bb}dialog p{margin:15px 0;font-size:14px}dialog button{margin-right:8px}
+@media(max-width:1070px){:root{--side:270px}header{padding:0 10px;gap:10px}header>div:not(.row){padding-left:10px}h1{font-size:19px}header svg{display:none}#guide{font-size:12px}}
+@media(max-width:800px){header{height:54px;gap:5px}header strong{font-size:15px}header small{font-size:9px;letter-spacing:0}header>div:not(.row){padding-left:4px}header .title,header .optional{display:none}header button{padding:6px}main{height:calc(100dvh - 54px);grid-template-columns:100%;grid-template-rows:60% 40%}nav button{padding:6px}#paper{padding:7px 12px}#guide{top:4px;left:4px;padding:5px;max-width:calc(100% - 105px)}#camera{top:4px;right:4px}#camera button{padding:4px 7px}#inspect{bottom:3px;left:3px;right:3px;padding:6px;font-size:12px;max-height:38%;overflow:auto}#inspect h3{font-size:15px}#inspect p{font-size:11px}#inspect .row{gap:4px}footer{display:none}}
+.jump{position:sticky;top:-15px;background:#181e21;padding:5px 0;gap:4px}.jump button{flex:1;padding:5px;text-align:center;font-size:12px}
+@media(max-width:800px){.jump{top:-7px}}
 </style>
-<header id="bar"></header>
-<main><canvas id="world" aria-label="Cemetery. Drag to pan, scroll to zoom. Select a tile to inspect or build."></canvas>
-<div id="hint"></div><div id="zoom"></div><footer id="tools"></footer>
-<aside><nav id="tabs"></nav><section id="paper"></section></aside><div id="toast" role="status"></div></main>
-<dialog id="modal"></dialog>
+<header><div class="row title"><svg viewBox="0 0 32 48" style="height:50px;width:35px" fill="none" stroke="currentColor"><path d="M16 0v48M2 16h28M8 11l8 5 8-5M9 26l7 15 7-15M16 4L2 26l14 18 14-18Z"/></svg><h1>Necropolis<small>Last Wish</small></h1></div>
+<span class="space"></span><div><small>Treasury</small><strong id="cash"></strong></div><div><small>Renown</small><strong id="rep"></strong></div><div><small>At rest</small><strong id="souls"></strong></div><div class="optional"><small>Unquiet</small><strong id="lost"></strong></div><span class="space"></span><div><small id="day"></small><strong id="clock"></strong></div><span class="row" id="speed"></span><button onclick="help()">?</button></header>
+<main><div id="scene"><canvas id="world"></canvas><div id="guide"></div><div id="camera"><button onclick="zoomBy(.82)">−</button><button title="Recentre" onclick="home()">⌂</button><button onclick="zoomBy(1.22)">+</button></div><div id="inspect"></div><div id="hover"></div><div id="notice"></div></div>
+<aside><nav id="tabs"></nav><section id="paper"></section><footer id="summary"></footer></aside></main><dialog id="modal"></dialog>
 <script>
-const $=id=>document.getElementById(id), C=$('world'), c=C.getContext('2d')
-const icons={
-coin:'<circle cx="12" cy="12" r="10" fill="#e79642" stroke="#ffe3a1"/><path d="M12 5l4 7-4 7-4-7Z" fill="#fff0a1"/>',
-star:'<path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fdba79"/>',
-soul:'<path d="M4 21V10a8 8 0 0116 0v11l-4-3-4 3-4-3Z" fill="#a9efd2" stroke="#a9efd2"/><path d="M9 9v2m6-2v2" stroke="#38324d"/>',
-flowers:'<path d="M12 22V10M5 15l7 6 7-6" stroke="#88ca87"/><path d="M12 5C6-4 1 9 7 9c-7 5 3 10 5 4 4 6 12-1 5-4 7-4-2-12-5-4Z" fill="#f3939f" stroke="#ffc6b1"/><circle cx="12" cy="9" r="2" fill="#ffe086"/>',
-lamp:'<path d="M12 21V3M8 21h8M5 8h14l-7-6Z"/><path d="M7 9h10l-2 7H9Z" fill="#ffcb67"/>',
-tree:'<path d="M12 22v-9"/><path d="M4 17l4-6H6l6-10 6 10h-2l4 6Z" fill="#70be99" stroke="#ace7ab"/>',
-path:'<path d="M2 15l8-4 8 4-8 5Zm6-7 6-3 6 3-6 3Z" fill="#dba77c"/>',
-clear:'<path d="M4 20l11-11M12 5l7 7 3-3-7-7ZM2 22l5-1-4-4Z"/>',
-grave:'<path d="M5 21V9a7 7 0 0114 0v12M2 21h20M12 7v9m-3-6h6"/>',
-pyre:'<path d="M12 2Q22 11 19 17C15 25 2 21 5 11l4 3Z" fill="#eb8457"/>',
-ship:'<path d="M2 15h20l-5 6H7ZM12 2v13M9 4l-6 8h6Zm6 1 5 7h-5Z"/>',
-crypt:'<path d="M2 9l10-6 10 6ZM5 10v10m14 0V10M2 21h20m-13 0v-6a3 3 0 016 0v6"/>',
-urn:'<path d="M7 4h10M5 7h14c0 7-5 8-4 14H9C10 15 5 14 5 7Z"/>',
-home:'<path d="M2 11l10-9 10 9M5 9v12h14V9"/>'
+const $=id=>document.getElementById(id),C=$('world'),c=C.getContext('2d')
+const db={
+ desk:['Reception',80,5,'Registrar','Records every arrival','M3 21V8l9-6 9 6v13H3M9 21V11h6v10M6 9h12'],
+ shop:['Coffin works',185,14,'Joiner','Avoid £62 imports','M8 2h8l4 6-4 14H8L4 8ZM6 10h12M7 15h10'],
+ embalm:['Embalming hall',165,15,'Embalmer','Vaults and ship funerals','M9 2h6M10 2v7L4 19q0 3 3 3h10q3 0 3-3L14 9V2M7 14h10'],
+ morgue:['Mortuary',120,10,'Mortician','Prepares every body','M8 2h8l4 6-4 14H8L4 8ZM12 6v9m-3-6h6'],
+ chapel:['Chapel',145,13,'Celebrant','Conducts the service','M3 22V12l9-6 9 6v10ZM12 1v6M9 3h6M9 22v-6a3 3 0 016 0v6'],
+ grave:['Graveyard',45,8,'Sexton','One burial per tile','M5 21V9a7 7 0 0114 0v12M2 21h20M12 7v9m-3-6h6'],
+ kiln:['Crematorium',210,15,'Keeper','Reusable furnace','M12 2Q23 12 19 18Q12 26 5 18Q2 12 8 8l1 6ZM12 15l-2 5h4Z'],
+ crypt:['Catacombs',300,17,'Warden','Three vaults per tile','M2 9l10-6 10 6ZM5 10v10m14 0V10M2 21h20m-13 0v-6a3 3 0 016 0v6'],
+ pyre:['Pyre court',150,12,'Fire tender','Outdoor rite','M3 21l18-4M3 17l18 4M12 2Q24 17 12 15Q4 15 8 7l2 4Z'],
+ ship:['Funeral quay',255,14,'Ferryman','Lower riverbank only','M2 15h20l-5 6H7ZM12 2v13M9 4l-6 8h6Zm6 1 5 7h-5Z'],
+ path:['Flagstones',4,0,'','Drag a connected path','M2 15l8-4 8 4-8 5Zm6-7 6-3 6 3-6 3Z'],
+ lamp:['Gas lamp',25,0,'','Lights a final resting place','M12 21V3M8 21h8M5 8h14l-7-6ZM7 9h10l-2 7H9Z'],
+ yew:['Yew',18,0,'','Shelter for the dead','M12 22v-5M4 17l4-6H6l6-10 6 10h-2l4 6Z'],
+ rose:['Black roses',20,0,'','Tribute for the dead','M12 22V10M5 15l7 6 7-6M12 5C6-4 1 9 7 9c-7 5 3 10 5 4 4 6 12-1 5-4 7-4-2-12-5-4Z'],
+ bench:['Bench',30,0,'','Halves waiting distress','M3 6h18v6H3ZM2 16h20M5 12v9m14-9v9'],
+ fence:['Iron railings',6,0,'','Drag to enclose plots','M2 8h20M2 16h20M5 3v18m7-18v18m7-18v18'],
+ clear:['Demolish',0,0,'','Salvage half the build cost','M4 20l11-11M12 5l7 7 3-3-7-7ZM2 22l5-1-4-4Z']
 }
-const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">'+icons[k]+'</svg>'
-const items={grave:['Burial',35],pyre:['Open pyre',60],ship:['Ship funeral',115],urn:['Crematorium',170],crypt:['Catacombs',210],flowers:['Flowers',15],lamp:['Lantern',25],tree:['Cypress',30],path:['Path',5],clear:['Remove',0]}
-const cases=[
-['Agnes McTavish','83 · Librarian','grave','flowers','Somewhere among the flowers. I’ve spent quite enough time on shelves.'],
-['Bjørn Bell','46 · Accountant','ship','lamp','Let me sail into the light. Keep the receipt.'],
-['Dot Ashworth','91 · Baker','pyre','tree','A good hot fire and a little shade. I contain multitudes.'],
-['Sidney Vale','68 · Organist','crypt','lamp','Leave a light on. I still have three verses to go.'],
-['Rose Teale','77 · Tea merchant','urn','flowers','Scatter a few petals. Loose leaf, obviously.'],
-['Percy Moss','99 · Gardener','grave','tree','I should like to be useful to a tree for a change.'],
-['Ada Sparks','58 · Electrician','pyre','lamp','Two sources of light, please. I know what the wiring’s like.'],
-['Ivy Quill','72 · Novelist','crypt','flowers','Flowers at the entrance. No spoilers on the stone.'],
-['Kit Gale','61 · Harbourmaster','ship','flowers','A garland on the quay. And no one waving me back in.'],
-['Eddie Birch','80 · Carpenter','urn','tree','One last look at a fine bit of timber.']]
-const key='anttea.necropolis.v1', pos=(x,y)=>x+11*y, X=i=>i%11,Y=i=>Math.floor(i/11), range=Array.from({length:121},(_,i)=>i)
-const near=(a,b)=>Math.max(Math.abs(X(a)-X(b)),Math.abs(Y(a)-Y(b)))===1
-const shore=i=>X(i)==10||Y(i)==10
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="'+db[k][5]+'"/></svg>'
+const N=19,P=(x,y)=>x+N*y,X=i=>i%N,Y=i=>Math.floor(i/N),all=Array.from({length:N*N},(_,i)=>i),gate=P(9,18)
+const dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))
+const adj=i=>[i-N,i-1,i+1,i+N].filter(j=>j>=0&&j<N*N&&dist(i,j)===1)
+function area(a,b){return all.filter(i=>(X(i)-X(a))*(X(i)-X(b))<=0&&(Y(i)-Y(a))*(Y(i)-Y(b))<=0)}
+const isRoom=k=>db[k]?.[2]>0
+const name=k=>db[k][0]
+function price(k,n){return db[k][1]+(isRoom(k)?(n-4)*(k==='grave'?8:14):0)}
+function room(k,a,b){let cells=area(a,b);return {k,cells,id:cells[0],staff:1,used:0,gear:false}}
 function fresh(){
  let tiles={}
- for(let i of range){
+ for(let i of all){
  let x=X(i),y=Y(i)
- if((x===2&&y>=3&&y<=6)||(y===6&&x>=2)||(x===6&&y>=1)||(y===3&&x>=2&&x<=6))tiles[i]='path'
+ if(x===9&&y>=3||[6,12].includes(y)&&x>=3&&x<=15)tiles[i]='path'
  }
- Object.assign(tiles,{24:'chapel',12:'pine',22:'pine',34:'maple',3:'pine',4:'maple',8:'pine',10:'maple',44:'pine',66:'maple',77:'pine',99:'pine',111:'maple',115:'pine',120:'pine',36:'lamp',57:'lamp',59:'flowers',81:'flowers',39:'path',74:'path',85:'lamp',17:'path',19:'tree',29:'old',30:'old',40:'old',45:'old',91:'old',92:'old'})
- return {tiles,cash:260,rep:50,waiting:[0,1,2],jobs:[],done:[],next:3,won:false}
+ for(let [x,y,k] of [[8,17,'lamp'],[10,17,'lamp'],[4,11,'yew'],[3,11,'yew'],[8,11,'bench'],[10,11,'lamp'],[14,7,'lamp'],[15,7,'yew'],[8,5,'yew'],[8,3,'lamp'],[4,7,'lamp'],[2,4,'yew'],[1,5,'yew'],[13,3,'rose']])tiles[P(x,y)]=k
+ return {cash:970,rep:50,time:0,next:26,serial:0,stock:2,imports:0,tiles,rooms:[room('desk',P(6,13),P(8,15)),room('chapel',P(10,3),P(12,5))],jobs:[],done:[],loan:0,won:false}
 }
-let g=fresh(),saved=true
-try{g=JSON.parse(localStorage.getItem(key))||g}catch{saved=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{saved=false}}
-let chosen=g.waiting[0],tab='Wishes',tool='',target=-1,hover=-1,speed=1,t=0,timeout,zoom=1,dx=0,dy=0
-function toast(s){$('toast').innerText=s;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').innerText='',3600)}
-function person(id){
- let a=cases[id%10].slice()
- if(id>=10){a[0]=['Mabel','Arthur','Elsie','Otis','Jean','Alfred','Olive','Pip','Cora','Hugh'][Math.floor(id/10+id)%10]+' '+['Snow','Moon','Black','Finch','King','Ford','Green','Wood','Hart','Day'][Math.floor(id/10+id*3)%10];a[1]='Estate client № '+(id+1)}
- return a
+const key='anttea.blackmere.2'
+let g=fresh(),stored=true
+try{g=JSON.parse(localStorage.getItem(key))||g}catch{stored=false}
+let speed=0,tool='',panel='Build',selected=null,hover=-1,drag=null,t=0,timer,focusId=null
+const byId=id=>g.rooms.find(r=>r.id===id),occupant=i=>g.rooms.find(r=>r.cells.includes(i))
+const of=k=>g.rooms.filter(r=>r.k===k),onPath=i=>g.tiles[i]==='path'
+const wages=()=>g.rooms.reduce((n,r)=>n+25*r.staff+8+(r.gear?8:0),0)+(g.loan?35:0)
+const rested=()=>g.done.filter(j=>j.peace).length
+function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{stored=false}}
+function notify(s){$('notice').innerHTML=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').innerHTML='',4000)}
+function route(a,b){
+ let q=[a],prev=new Map([[a,null]])
+ for(let i of q){
+ if(i===b){let out=[];for(let j=b;j!=null;j=prev.get(j))out.unshift(j);return out}
+ for(let j of adj(i))if(onPath(j)&&!prev.has(j)){prev.set(j,i);q.push(j)}
+ }
+ return null
 }
-const rite=()=>person(chosen)[2], wish=id=>person(id)[3], met=(id,i)=>range.some(j=>near(i,j)&&g.tiles[j]===wish(id))
-const fee=id=>({grave:85,ship:175,pyre:110,urn:95,crypt:100})[person(id)[2]]
-const peaceful=()=>g.done.filter(d=>d.peace).length
-const busy=i=>g.jobs.some(j=>j.i===i)
-function problem(i,k){
- if(i<0)return 'Select a plot'
- let old=g.tiles[i]
- if(busy(i))return 'Ceremony in progress'
- if(k==='clear')return ['flowers','tree','lamp','path'].includes(old)?'':'Only garden items and paths can be removed'
- if(k==='ship'&&!shore(i))return 'Choose the lower shoreline'
- if(old===k&&['urn','crypt'].includes(k))return ''
- if(old)return 'That plot is occupied'
+function connect(){
+ for(let r of g.rooms){
+ r.doors=[...new Set(r.cells.flatMap(adj))].filter(i=>onPath(i)&&route(gate,i))
+ }
+}
+const beside=(r,k)=>r.cells.some(i=>all.some(j=>g.tiles[j]===k&&dist(i,j)<=2))
+const capacity=r=>r.k==='grave'?r.cells.length:r.k==='crypt'?r.cells.length*3:Infinity
+const slots=r=>Math.min(4,Math.floor(r.cells.length/4))
+const booked=r=>g.jobs.filter(j=>j.room===r.id)
+const free=r=>capacity(r)-r.used-booked(r).length
+const cases=[
+ ['Agnes Vale','grave','lamp','Leave a light burning. I never did like the dark.'],
+ ['Edmund Pike','grave','yew','No marble. Just the shadow of a yew.'],
+ ['Nell Voss','kiln','rose','Black roses. He will know why.'],
+ ['Basil Crow','grave','rose','Keep the roses. Lose the relatives.'],
+ ['Iris Flint','pyre','lamp','Save the last match for me.'],
+ ['Silas Wren','crypt','yew','Somewhere below the roots.'],
+ ['Mara Skye','ship','lamp','A lantern on the shore until I disappear.'],
+ ['Arthur Fell','kiln','lamp','My brother has the urn. Allegedly.'],
+ ['Ada Locke','crypt','rose','Roses at the door. Bolt it afterwards.'],
+ ['Gideon Reed','pyre','yew','I was promised a view of the trees.']]
+function arrive(){
+ let id=g.serial++,[who,k,w,quote]=cases[id%cases.length]
+ if(id>=10)who=['Vera','James','Dora','Rupert','Esther','Abel','Elspeth'][id%7]+' '+who.split(' ')[1]
+ g.jobs.push({id,who,k,w,quote,at:gate,step:0,room:null,walk:[],travel:0,left:0,wait:0})
+}
+const chain=j=>['desk','morgue',...(['ship','crypt'].includes(j.k)?['embalm']:[]),'chapel',j.k],need=j=>chain(j)[j.step]
+const pay=k=>({grave:91,kiln:108,crypt:148,ship:153,pyre:105})[k]
+function choices(j){
+ return of(need(j)).filter(r=>r.staff&&r.doors.length&&free(r)>0).flatMap(r=>r.doors.map(i=>{
+ let walk=route(j.at,i)
+ return {r,walk,score:walk.length*.42+booked(r).length*db[r.k][2]/r.staff-(j.step===chain(j).length-1&&beside(r,j.w)?18:0)}
+ })).sort((a,b)=>a.score-b.score)
+}
+function status(j){
+ let r=byId(j.room),k=need(j)
+ if(r)return j.walk.length?'En route to '+name(k):j.left?'In service · '+Math.ceil(j.left)+'s':'Queued at '+name(k)
+ let list=of(k)
+ if(!list.length)return 'Build '+name(k)
+ if(!list.some(r=>r.doors.length))return 'Connect '+name(k)
+ if(!list.some(r=>r.doors.length&&r.staff))return 'Staff '+name(k)
+ return 'No vacancy · '+name(k)
+}
+function finish(j,r){
+ r.used++
+ if(j.step===1){
+ if(g.stock){g.stock--;j.imported=false}
+ else {g.cash-=62;j.imported=true;g.imports++;notify('Coffin imported · −£62')}
+ }
+ if(++j.step===chain(j).length){
+ let peace=beside(r,j.w),late=j.wait>65,fee=pay(j.k)+Math.round((g.rep-50)*.3)+(peace?45:0)-(late?40:0)
+ g.rep=Math.max(0,Math.min(100,g.rep+(peace?4:-4)-(late?4:0)))
+ g.cash+=fee;g.done.unshift({...j,peace,fee});g.jobs.splice(g.jobs.indexOf(j),1)
+ notify(j.who+(peace?' rests.':' remains unquiet.')+' &nbsp; +£'+fee+(late?' · late service':''))
+ victory()
+ }else j.room=null
+}
+function tick(dt){
+ let day=Math.floor(g.time/120);g.time+=dt
+ if(Math.floor(g.time/120)>day){
+ g.cash-=wages();g.rep=Math.max(0,g.rep-(g.done.length-rested()))
+ notify('Midnight · £'+wages()+' overheads deducted')
+ }
+ if(g.time>=g.next&&g.jobs.length<14){
+ arrive();g.next=g.time+Math.max(8,26-g.serial*1.15)
+ }
+ for(let r of of('shop')){
+ if(!r.staff||!r.doors.length||g.stock>=8)continue
+ r.work=(r.work||0)+dt*r.staff*(r.gear?1/.62:1)
+ if(r.work>=14){r.work-=14;g.stock++}
+ }
+ for(let j of [...g.jobs]){
+ if(j.room===null){
+ let best=choices(j)[0]
+ if(best){j.room=best.r.id;j.walk=best.walk.slice(1)}
+ }
+ let r=byId(j.room)
+ if(j.walk.length){
+ j.travel+=dt*2.2
+ if(j.travel>=1){j.at=j.walk.shift();j.travel=j.walk.length?j.travel-1:0}
+ }else if(j.left){
+ j.left=Math.max(0,j.left-dt)
+ if(!j.left)finish(j,r)
+ }else if(r&&booked(r).filter(b=>b.left>0).length<r.staff){
+ j.left=db[r.k][2]*(r.gear?.62:1)
+ }else j.wait+=dt*(all.some(i=>g.tiles[i]==='bench'&&dist(i,j.at)<=2)?.5:1)
+ }
+}
+function release(){
+ for(let j of g.done)if(!j.peace&&beside(byId(j.room),j.w)){
+ j.peace=true;g.rep=Math.min(100,g.rep+3);notify(j.who+' has moved on. +3 renown')
+ }
+}
+connect();if(!g.serial)arrive()
+function shape(a,b,k){
+ if(isRoom(k)){
+ if(a===b){let x=X(a),y=Y(a);b=P(x+(x===18?-1:1),y+(y===18?-1:1))}
+ return area(a,b)
+ }
+ if(k==='path'||k==='fence'){
+ let turn=P(X(b),Y(a))
+ return [...new Set([...area(a,turn),...area(turn,b)])].filter(i=>g.tiles[i]!==k)
+ }
+ return [b]
+}
+function invalid(cells,k){
+ if(!cells.length)return 'Already built'
+ let i=cells[0],end=cells.at(-1),r=occupant(i)
+ if(k==='clear'){
+ if(i===gate)return 'The gate must remain'
+ if(r){
+ if(booked(r).length)return 'Wait for the last client to leave'
+ if(g.done.some(j=>j.room===r.id&&(!j.peace||capacity(r)<Infinity)))return 'Occupied graves and hauntings are permanent'
+ }else if(!g.tiles[i])return 'Nothing to remove'
+ else if(onPath(i)){
+ if(g.jobs.some(j=>j.at===i||j.walk.includes(i)))return 'Path in use'
+ delete g.tiles[i]
+ let blocked=g.jobs.some(j=>!route(gate,j.at))||g.rooms.some(r=>booked(r).length&&!r.doors.some(d=>onPath(d)&&route(gate,d)))
+ g.tiles[i]='path'
+ if(blocked)return 'Keep an open route for current clients'
+ }
+ return ''
+ }
+ if(isRoom(k)&&(X(i)===X(end)||Y(i)===Y(end)))return 'Minimum size 2 × 2'
+ if(k==='ship'&&X(end)!==18&&Y(end)!==18)return 'Build against the lower riverbank'
+ if(cells.some(j=>g.tiles[j]||occupant(j)))return 'Occupied ground'
+ if(g.cash<price(k,cells.length))return 'Insufficient funds'
  return ''
 }
-function cost(i,k){return k===g.tiles[i]?15:items[k][1]}
-function reset(){target=-1;tool='';hover=-1}
-function checkWin(){
- if(!g.won&&peaceful()>=8){g.won=true;save();show('A quiet little victory','Eight souls have moved on. The council has awarded you a small brass plaque and permission to keep going.','Continue')}
+function build(a,b){
+ if(a<0||b<0)return
+ let k=tool,cells=shape(a,b,k),i=cells[0],end=cells.at(-1)
+ if(!k){selected=occupant(b)?.id??null;focusId=null;render();return}
+ let error=invalid(cells,k)
+ if(error)return notify(error)
+ if(k==='clear'){
+ let r=occupant(i)
+ if(r){g.cash+=Math.floor(price(r.k,r.cells.length)/2);g.rooms.splice(g.rooms.indexOf(r),1)}
+ else{g.cash+=Math.floor(price(g.tiles[i],1)/2);delete g.tiles[i]}
+ }else{
+ g.cash-=price(k,cells.length)
+ if(isRoom(k)){g.rooms.push(room(k,i,end));selected=i;tool=''}
+ else for(let j of cells)g.tiles[j]=k
+ }
+ connect();release();victory();save();render()
 }
-function mend(){
- for(let d of g.done)if(!d.peace&&met(d.id,d.i)){d.peace=true;g.rep=Math.min(100,g.rep+5);toast(person(d.id)[0]+' can finally rest. +5 reputation')}
- checkWin()
+function victory(){
+ if(!g.won&&rested()>=15){g.won=true;show('The fifteenth bell','Fifteen souls have found rest. The trustees will let you keep the keys. Your estate remains open.')}
 }
-function place(i){
- let k=tool
- if(!k){if(i>=0){target=i;tab='Estate';render()}return}
- let err=problem(i,k)
- if(err)return toast(err)
- if(k===rite()){target=i;render();return}
- if(g.cash<cost(i,k))return toast('Insufficient funds')
- if(k==='clear'){g.cash+=Math.floor(items[g.tiles[i]][1]/2);delete g.tiles[i]}
- else {g.cash-=cost(i,k);g.tiles[i]=k;mend()}
+function manage(id,act){
+ let r=byId(id)
+ if(act==='gear'&&!r.gear&&g.cash>=95){g.cash-=95;r.gear=true}
+ if(act==='hire'&&r.staff<slots(r)&&g.cash>=35){r.staff++;g.cash-=35}
+ if(act==='fire'&&r.staff){
+ if(booked(r).length&&r.staff<=Math.max(1,booked(r).filter(j=>j.left).length))return notify('Finish the current bookings first')
+ r.staff--
+ }
  save();render()
 }
-function dispatch(){
- let k=rite(),i=target,price=cost(i,k)
- if(problem(i,k)||g.cash<price||!g.waiting.includes(chosen))return
- g.cash-=price;g.tiles[i]=k
- g.jobs.push({id:chosen,i,elapsed:0,route:route(i)})
- g.waiting=g.waiting.filter(j=>j!==chosen);g.waiting.push(g.next++)
- chosen=g.waiting[0];reset();save();render();toast('Procession departing from the chapel')
+function aid(){if(g.cash<40&&g.loan){g.rep=Math.max(0,g.rep-20);g.cash=300;save();render()}}
+function loan(){
+ if(!g.loan){g.cash+=450;g.loan=450}
+ else if(g.cash>=450){g.cash-=450;g.loan=0}
+ save();render()
 }
-function route(to){
- let dist=range.map(()=>Infinity),prev=[],open=new Set(range);dist[24]=0
- while(open.size){
- let a=[...open].reduce((a,b)=>dist[a]<dist[b]?a:b);open.delete(a)
- if(a===to)break
- for(let b of [a-1,a+1,a-11,a+11])if(open.has(b)&&near(a,b)){
- let n=dist[a]+(g.tiles[b]==='path'?1:g.tiles[b]?10:2.4)
- if(n<dist[b]){dist[b]=n;prev[b]=a}
- }}
- let r=[];for(let a=to;a!==undefined;a=prev[a])r.unshift(a)
- return r
-}
-function duration(j){return j.route.length*.62+5}
-function tick(dt){
- for(let j of [...g.jobs]){
- j.elapsed+=dt
- if(j.elapsed<duration(j))continue
- let peace=met(j.id,j.i),k=person(j.id)[2],pay=fee(j.id)+(peace?35:0)
- g.cash+=pay;g.rep=Math.max(0,Math.min(100,g.rep+(peace?5:-6)))
- if(k==='ship'||k==='pyre')delete g.tiles[j.i]
- g.done.unshift({id:j.id,i:j.i,peace,pay});g.jobs.splice(g.jobs.indexOf(j),1)
- toast(person(j.id)[0]+(peace?' rests peacefully':' is haunting the plot')+' · +£'+pay)
- save();render();checkWin()
- }}
-function portrait(id){
-return '<svg class="portrait" viewBox="0 0 72 72"><circle cx="36" cy="36" r="31" fill="#584669"/><path d="M12 57Q17 51 17 33C17 7 55 7 55 33Q55 51 62 56Q57 63 49 56Q42 64 35 56Q27 64 23 56Q15 61 12 57" fill="#a4e2d4"/><path d="M18 53Q21 47 20 32C20 11 53 10 52 33Q52 47 55 51Q35 58 18 53" fill="#d6fff0"/><path d="M28 33v3m15-3v3" stroke="#302c44" stroke-width="4" stroke-linecap="round"/><path d="M33 40q3 3 6 0" fill="none" stroke="#302c44"/><path d="M22 40h5m17 0h5" stroke="#f6a695" stroke-width="3"/>'+
-(id%3===0?'<g fill="none" stroke="#614462" stroke-width="2"><circle cx="28" cy="35" r="7"/><circle cx="44" cy="35" r="7"/><path d="M35 34h2"/></g><path d="M32 16Q12 4 19 22Q26 24 32 16Q38 4 42 16L39 22Z" fill="#ee8c79"/>':id%3===1?'<path d="M18 26L9 9 24 18Q36 2 48 18L63 9 54 26Z" fill="#dfa95e"/>':'<path d="M11 24Q37 20 58 24M24 21L26 8H46L48 21" stroke="#b57583" stroke-width="6"/>')+'</svg>'
-}
-function select(id){chosen=id;tab='Wishes';reset();render()}
-function pick(k){tool=tool===k?'':k;target=-1;tab='Wishes';render()}
-function page(s){tab=s;reset();render()}
-function pace(n){speed=n;render()}
-function show(title,body,action='Got it',more=''){
- $('modal').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button onclick="$(&quot;modal&quot;).close()">'+action+'</button> '+more
+function show(h,s,extra=''){
+ $('modal').innerHTML='<h2>'+h+'</h2><p>'+s+'</p><button onclick="$(&quot;modal&quot;).close()">Return</button>'+extra
  $('modal').showModal()
 }
 function help(){
- show('The caretaker’s handbook','Help eight souls rest. Choose a client and their funeral, then select a glowing plot and confirm. Processions favour paths but can cross grass.<br><br>Place the requested garden item on any of the eight neighbouring squares before the ceremony ends for £35 extra and +5 reputation. Miss it and lose 6 reputation. Add it later to release the ghost and recover 5.<br><br>Graves stay forever. Reuse a crematorium or catacombs for £15. Pyres and ships free their plots. Remove garden items for half price.<br><br>Drag to pan, scroll to zoom. Escape cancels and Space pauses. '+(saved?'Progress saves in this browser.':'Browser storage unavailable.'),'Back','<button onclick="restart()">New estate</button>')
+ show('Blackmere • Estate manual','Help 15 souls rest. The clock starts paused. Click to place a 2 × 2 room or drag to make a larger one. A room opens anywhere its edge touches a path linked to the gate. Drag paths to lay bends. Right-click or Escape ends construction.<br><br>Each arrival needs Reception → Mortuary → Chapel → a final rite. Ship funerals and catacombs also need an Embalming hall after the Mortuary. The Ledger shows missing rooms. Staff work automatically. The Mortuary uses one coffin per case. Without stock, each costs £62. A connected Coffin works produces up to eight in reserve. Every four tiles support another worker up to four. Select a room to hire or equip it.<br><br>Put a requested tribute within two steps of any tile of the final facility for £45 extra. Unquiet spirits cost renown at midnight until you do. Over 65 seconds waiting costs £40 and 4 renown. Benches ease waiting within two steps.<br><br>Drag empty ground in inspect mode to pan. Wheel to zoom, Space to pause. '+(stored?'Autosaved in this browser.':'Storage unavailable.'),'<button onclick="restart()">New estate</button>')
 }
-function restart(){show('Start over?','This will erase the current estate.','Cancel','<button onclick="g=fresh();select(0);pace(1);centre();save();$(&quot;modal&quot;).close()">Erase & restart</button>')}
+function restart(){show('Abandon Blackmere?','Starting again replaces this estate.','<button onclick="g=fresh();connect();arrive();home();changePanel(0);pace(0);save();$(&quot;modal&quot;).close()">Start again</button>')}
+function pace(n){speed=n;$('speed').innerHTML=[0,1,3].map(i=>'<button class="'+(speed===i?'active':'')+'" onclick="pace('+i+')">'+(i?i+'×':'Ⅱ')+'</button>').join('');refresh()}
+function cancel(){tool='';selected=focusId=null;drag=null;hover=-1;$('hover').innerHTML=''}
+function changePanel(i){panel=['Build','Ledger','Staff'][i];cancel();$('paper').scrollTop=0;render()}
+function pick(k){let prev=tool;cancel();tool=prev===k?'':k;render()}
+function inspectRoom(id){cancel();selected=id;render()}
+function inspectJob(id){cancel();focusId=id;let j=g.jobs.find(j=>j.id===id)||g.done.find(j=>j.id===id);selected=j.room;render()}
+function priority(id){let i=g.jobs.findIndex(j=>j.id===id);if(i>=0)g.jobs.unshift(g.jobs.splice(i,1)[0]);render()}
+function btn(label,click,dis=false){return '<button '+(dis?'disabled':'')+' onclick="'+click+'">'+label+'</button>'}
+function roomNote(r){
+ if(r.k==='shop'&&r.staff&&r.doors.length)return g.stock>=8?'Store full':Math.floor((r.work||0)/14*100)+'% complete · '+g.stock+' in store'
+ 
+ return !r.doors.length?'No path to gate':!r.staff?'No staff':free(r)<=0?'Full':booked(r).filter(j=>j.left).length+' working · '+booked(r).filter(j=>!j.left).length+' inbound / queued'
+}
+function jumpTo(i){let p=$('paper'),el=$('cat'+['path','lamp','kiln'][i]);p.scrollTop+=el.getBoundingClientRect().top-p.getBoundingClientRect().top-44}
+function catalog(k){let d=db[k];return `<button id="cat${k}" class="entry ${tool===k?'active':''}" onclick="pick('${k}')">${icon(k)}<span>${d[0]}<em>${d[4]}</em></span><strong>${d[1]?'£'+d[1]:''}</strong></button>`}
 function render(){
- $('bar').innerHTML='<div class="brand">'+icon('grave').replace('<svg','<svg style="width:43px;height:43px"')+'</div><h1>Necropolis<small>Last Wish</small></h1><div class="spacer"></div>'+
- [['coin','Funds','£'+g.cash],['star','Reputation',g.rep],['soul','At rest',peaceful()+' / 8']].map(([k,l,v])=>'<div class="row">'+icon(k)+'<div><small>'+l+'</small><b>'+v+'</b></div></div>').join('')+
- '<div class="spacer"></div>'+[0,1,3].map((n,i)=>'<button title="'+['Pause','Normal speed','Fast forward'][i]+'" class="'+(speed===n?'active':'')+'" onclick="pace('+n+')">'+['Ⅱ','1×','3×'][i]+'</button>').join('')+'<button onclick="help()" aria-label="Help">?</button>'
- $('tools').innerHTML=['flowers','lamp','tree','path','clear'].map(k=>`<button onclick="pick('${k}')" class="${tool===k?'active':''}">${icon(k)}${items[k][0]} <span>${k==='clear'?'':'£'+items[k][1]}</span></button>`).join('')
- $('tabs').innerHTML=['Wishes','Estate'].map(k=>`<button class="${tab===k?'active':''}" onclick="page('${k}')">${k} · ${k==='Wishes'?g.waiting.length:g.done.length}</button>`).join('')
- let k=rite(),[name,bio,,w,quote]=person(chosen),p='',sel=tool===k&&target>=0
- let message=!tool?'Plan a funeral · help eight souls rest':tool==='clear'?'Remove a garden item or path':tool===k?(sel?'Confirm your plot or pick another':k==='ship'?'Choose a glowing shoreline plot':'Gold plots fulfil the wish · green plots need decoration'):'Place '+items[tool][0].toLowerCase()+' · select tool again to finish'
- $('hint').innerHTML=(!speed?'<b>Paused</b> · ':'')+(tab==='Estate'?'Select any plot to inspect it':message)
- let jobs=g.jobs.map(j=>`<button class="entry" onclick="focusPlot(${j.i})">${icon(person(j.id)[2])}<span>${person(j.id)[0]}</span><em id="timer${j.id}"></em></button>`).join('')
- if(tab==='Wishes'){
- p=`<div class="label">Last wish &nbsp; № ${String(chosen+1).padStart(3,'0')}</div><div class="row">${portrait(chosen)}<div><h2>${name}</h2><p class="muted">${bio}</p></div></div><i>“${quote}”</i>
- <div class="row">${icon(k)}<b>${items[k][0]}</b><div class="spacer"></div>Fee £${fee(chosen)}</div>
- <div class="row" style="margin-top:8px">${icon(w)}<b>${items[w][0]} nearby</b><div class="spacer"></div><span class="ok">+£35</span></div>`
- let price=cost(target,k)
- if(sel)p+=`<hr><p>${met(chosen,target)?'<b class="ok">✓ Wish fulfilled here</b>':'No '+items[w][0].toLowerCase()+' nearby. A ghost may stay.'}</p><button class="primary" onclick="dispatch()" ${price>g.cash?'disabled':''}>${price>g.cash?'Need £'+price:'Start procession · £'+price}</button><button onclick="pick(rite())">Cancel</button>`
- else p+=`<button class="primary" onclick="pick(rite())">${tool===k?'Cancel placement': 'Plan '+items[k][0].toLowerCase()+' · £'+items[k][1]}</button>
- <p class="muted">${({grave:'Permanent plot. Add flowers, lanterns or trees on neighbouring tiles to meet wishes.',ship:'Use the lower shore. The ship sails away.',pyre:'The plot clears after the fire.',urn:'Build once or reuse for £15.',crypt:'Build once or reuse for £15.'})[k]}</p>`
- p+='<hr><div class="label">Waiting room</div>'+g.waiting.filter(id=>id!==chosen).map(id=>`<button class="entry" onclick="select(${id})">${icon(person(id)[2])}<span>${person(id)[0]}</span><em>${items[person(id)[2]][0]} ›</em></button>`).join('')
- if(jobs)p+='<hr><div class="label">In procession</div>'+jobs
- if(!g.jobs.length&&g.waiting.every(id=>items[person(id)[2]][1]>g.cash))p+='<button class="entry" onclick="g.cash+=120;g.rep=Math.max(0,g.rep-5);save();render()">Council grant +£120 · −5 rep</button>'
- }else{
- let s=g.tiles[target]
- p='<h2>'+(target<0?'Estate register':items[s]?.[0]||({chapel:'The chapel',old:'Historic grave',maple:'Old maple',pine:'Old pine'})[s]||'Open ground')+'</h2>'
- if(target>=0)p+='<p>Plot '+(X(target)+1)+' · '+(Y(target)+1)+'</p>'
- if(jobs)p+='<hr><div class="label">In procession</div>'+jobs
- p+='<hr><div class="label">'+(target<0?'All services':'Services on this plot')+'</div>'
- p+=g.done.filter(d=>target<0||target===d.i).map(d=>`<button class="entry" onclick="focusPlot(${d.i})">${icon(person(d.id)[2])}<span>${person(d.id)[0]}<br><em>${d.peace?'At rest':'Haunting · needs '+items[wish(d.id)][0]}</em></span>£${d.pay}</button>`).join('')||'<p>No completed services yet.</p>'
- if(target>=0)p+='<hr><button onclick="page(&quot;Estate&quot;)">All services</button>'
- }
- $('paper').innerHTML=p
+ $('paper').dataset.content=''
+ $('tabs').innerHTML=['Build','Ledger','Staff'].map((s,i)=>'<button class="'+(panel===s?'active':'')+'" onclick="changePanel('+i+')">'+s+'</button>').join('')
+ if(panel==='Build')$('paper').innerHTML='<div class="row jump"><button onclick="jumpTo(0)">Paths</button><button onclick="jumpTo(1)">Décor</button><button onclick="jumpTo(2)">Rites</button></div><small>Rooms & grounds</small>'+['morgue','grave','desk','chapel','shop'].map(catalog).join('')+'<small>Estate works</small>'+['path','clear','lamp','yew','rose','bench','fence'].map(catalog).join('')+'<small>Specialist rites</small>'+['kiln','embalm','crypt','pyre','ship'].map(catalog).join('')
+ C.style.cursor=tool?'crosshair':'grab'
+ refresh()
 }
-// Miniature scenery, drawn in local coordinates at each tile's centre.
-const ink='#342944',stone=['#e2c8ac','#b59c9e','#807491'],slate=['#a995bd','#786688','#504768']
+function refresh(){
+ $('cash').innerText='£'+g.cash;$('rep').innerText=g.rep;$('souls').innerText=rested()+(g.won?'':' / 15');$('lost').innerText=g.done.length-rested()
+ $('day').innerText='Day '+(1+Math.floor(g.time/120));$('clock').innerText=new Date(Math.floor(g.time%120*720)*1000).toISOString().slice(11,16)
+ $('summary').innerHTML='<span class="'+(g.stock?'':'bad')+'">'+g.stock+'/8 coffins</span><span>£'+wages()+' / day</span><span>'+(speed?'Open':'Paused')+'</span>'
+ let guide='',missing=['desk','morgue','chapel','grave'].find(k=>!of(k).length),offline=g.rooms.find(r=>!r.doors.length||!r.staff)
+ let blocked=g.jobs.find(j=>j.room===null&&!choices(j).length)
+ if(g.cash<0)guide='In debt · check Staff for finance'
+ else if(missing)guide='Build a '+name(missing).toLowerCase()+' beside the road'
+ else if(offline)guide=name(offline.k)+' · '+roomNote(offline)
+ else if(!speed)guide='Estate paused · press 1× to open the gates'
+ else if(blocked)guide=status(blocked)+' for '+blocked.who
+ else if(!g.stock&&!of('shop').length)guide='Coffins cost £62 each · build a Coffin works'
+ else guide=g.done.length>rested()?'Unquiet dead · check the Ledger':'Blackmere Cemetery · '+g.jobs.length+' active funerals'
+ $('guide').innerHTML='<b>✦</b>'+guide
+ if(panel==='Ledger'){
+ let list='<small>Next commissions</small><p>'+[0,1,2].map(n=>name(cases[(g.serial+n)%10][1])).join(' · ')+'</p><small>On the grounds · '+g.jobs.length+'</small>'
+ for(let j of [...g.jobs,...g.done.filter(j=>!j.peace),...g.done.filter(j=>j.peace).slice(0,15)]){
+ let msg=j.step===chain(j).length?(j.peace?'At rest · £'+j.fee:'Haunting · add '+name(j.w)):status(j)+' · '+Math.floor(j.wait)+'s'
+ list+=`<button class="entry ${j.id===focusId?'active':''}" onclick="inspectJob(${j.id})">${icon(j.k)}<span>${j.who}<em>${name(j.k)} · ${name(j.w)}</em><em class="${j.peace?'good':j.step===chain(j).length||j.wait>50?'bad':'gold'}">${msg}</em></span></button>`
+ }
+ if($('paper').dataset.content!==list){$('paper').innerHTML=list;$('paper').dataset.content=list}
+ }
+ if(panel==='Staff'){
+ let staffList='<small>Payroll & overheads</small><h2>£'+wages()+' per day</h2><p>£25 per worker · £8 per facility<br>£8 per equipment upgrade</p><hr><h3>Coffins · '+g.stock+' / 8</h3><p>'+g.imports+' imported · £62 each<br>One joiner makes a coffin in 14s.</p><hr>'+btn(g.loan?'Repay £450':'Borrow £450','loan()',g.loan&&g.cash<450)+(g.cash<40&&g.loan?btn('Trustee rescue · −20 renown','aid()'):'')+'<p>Interest £35 per day · renown adjusts fees by up to £15</p><hr>'+g.rooms.map(r=>`<button class="entry ${r.id===selected?'active':''}" onclick="inspectRoom(${r.id})">${icon(r.k)}<span>${name(r.k)}<em>${roomNote(r)}</em></span>${r.staff}/${slots(r)}</button>`).join('')
+ if($('paper').dataset.content!==staffList){$('paper').innerHTML=staffList;$('paper').dataset.content=staffList}
+ }
+ let r=byId(selected),j=[...g.jobs,...g.done].find(j=>j.id===focusId),html=''
+ if(tool)html='<h3>'+name(tool)+' <span class="gold">'+(tool==='clear'?'':'£'+db[tool][1]+(isRoom(tool)?' + extension':''))+'</span></h3><p>'+(isRoom(tool)?'Click for 2 × 2 or drag larger. One worker included. Connect any edge to the gate by path.':db[tool][4]+'. '+(tool==='path'||tool==='fence'?'Drag across the grounds.':'Click a tile.'))+' Right-click to finish.</p>'
+ else if(j)html='<h3>'+j.who+' · '+name(j.k)+' + '+name(j.w)+'</h3><p>“'+j.quote+'”</p><div class="row">'+(j.step<chain(j).length?chain(j).map((k,i)=>'<span class="'+(i===j.step?'gold':'muted')+'">'+(i<j.step?'✓ ':'')+name(k)+'</span>').join(' › ')+btn('Prioritise','priority('+j.id+')'):j.peace?'At rest':'Place '+name(j.w)+' within two steps of the marked facility.')+'</div>'
+ else if(r)html='<h3>'+name(r.k)+' · '+roomNote(r)+'</h3><div class="row"><span>'+db[r.k][3]+' '+r.staff+'/'+slots(r)+(capacity(r)<Infinity?' · '+free(r)+' plots free':'')+' · '+(r.gear?(db[r.k][2]*.62).toFixed(1):db[r.k][2])+'s</span>'+btn('Hire £35',"manage("+r.id+",'hire')",r.staff>=slots(r)||g.cash<35)+btn('Dismiss',"manage("+r.id+",'fire')",!r.staff)+btn(r.gear?'Equipped':'Equip £95',"manage("+r.id+",'gear')",r.gear||g.cash<95)+'</div><p>One worker per four tiles. Equipment cuts service time by 38%.</p>'
+ else{
+ let first=g.jobs.find(j=>j.room===null)||g.jobs[0]
+ html='<h3>'+(first?first.who+' &nbsp;·&nbsp; <span class="gold">'+name(first.k)+' + '+name(first.w)+'</span>':'Awaiting the next hearse')+'</h3><p>'+(first?'“'+first.quote+'” &nbsp; ':'')+'Review the Ledger for requests. Select a room to manage it.</p>'
+ }
+ let out='<div class="row"><div class="space">'+html+'</div>'+((tool||j||r)?btn('×','cancel();render()'):'')+'</div>'
+ if($('inspect').innerHTML!==out)$('inspect').innerHTML=out
+}
 function poly(f,...a){c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
@@ -213,214 +349,260 @@ const gold='#ffd47d',shade='#243d4555',wood=['#d69054','#985644','#57394a']
 function glow(x,y,r){
  let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,'#ffcf6699');a.addColorStop(1,'#ffaa3600');oval(x,y,r,r,a)
 }
-function light(){
- box(0,7,5,slate);rect(-2,-29,4,26,ink);rect(-6,-40,12,14,ink);rect(-4,-38,8,10,gold);rect(-3,-37,4,8,'#fffad3')
- poly(ink,-9,-40,0,-48,9,-40);oval(0,-48,2,2,gold);glow(0,-32,24)
-}
-function pine(h){
- rect(-4,-21,8,24,'#593c46')
- for(let i=0;i<3;i++){
- let y=-6-i*h*.22,w=h*(.26-i*.037),top=y-h*.56
- poly(['#204951','#22565a','#2c6262'][i],-w,y,0,top,w,y,3,y+7)
- poly(['#31715f','#39816b','#519572'][i],-w,y,0,top,2,y+6,-w*.6,y+3)
- poly('#84aa69',-w,y,0,top,-w*.58,y-3)
- }}
-function maple(){
- line(0,3,0,-59,9,'#603746');line(0,-14,-19,-45,5,'#603746');line(0,-23,19,-50,4,'#603746')
- for(let [x,y,r] of [[0,-49,29],[17,-41,17],[-19,-45,19],[6,-63,20],[-8,-59,17]]){
- oval(x,y,r,r*.93,'#a84648');oval(x-2,y-5,r*.94,r*.8,'#dd6544');oval(x-5,y-9,r*.78,r*.64,'#f59149');oval(x-9,y-13,r*.42,r*.34,'#ffbd5c')
- }}
-function grave(old){
- box(3,15,4,slate)
- rect(-10,-19,20,21,'#615972');oval(0,-19,10,10,'#615972');rect(-10,-20,16,21,old?'#aa9c95':'#e1d2b6');oval(-2,-20,8,8,old?'#b8ada5':'#e1d2b6')
- rect(-3,-24,2,10,'#73677a');rect(-6,-21,8,2,'#73677a');rect(-7,-9,10,1.6,'#877588');rect(-6,-6,8,1.6,'#877588')
- if(!old)flowers(7,3,.5)
-}
-function flowers(x=0,y=0,s=1){
- at(x,y,()=>{for(let i=0;i<10;i++){
- let a=Math.sin(i*3.8)*16,b=Math.cos(i*3.8)*6
- oval(a,b,7,5,'#32654f');oval(a-1,b-3,6,4,'#68a453')
- oval(a,b-7,4,4,['#fff3b2','#ff917d','#ea7198'][i%3]);oval(a-1,b-8,1.8,1.8,'#ffdb79')
- }},s)
-}
-function roof(y,w,h){
- tile(y+3,w,ink)
- poly('#554574',-w,y,0,y-h,w,y,0,y+w/2)
- poly('#83609a',-w,y,0,y-h,0,y+w/2)
- poly('#ab80b8',-w,y,0,y-h,-w*.69,y-1)
- for(let i=1;i<=4;i++){
- let a=i/5,b=y-h*(1-a);line(-a*w,b,0,b+a*w/2,1.3,'#674e82');line(0,b+a*w/2,w*a,b,1.4,'#40365c')
- }}
-function arch(x,y,r,h){
- oval(x,y-h,r,r,ink);rect(x-r,y-h,r*2,h,ink);oval(x,y-h,r-2,r-2,gold);rect(x-r+2,y-h,r*2-4,h-2,'#ffac52');rect(x-1,y-h-r+2,2,h+r,ink);rect(x-r,y-h+2,r*2,2,ink);glow(x,y-h/2,18)
-}
-function church(){
- box(0,55,9,slate);box(-9,49,51,stone);roof(-60,56,49)
- for(let x of [-37,-20,18,35])arch(x,-6-Math.abs(x)/2+16,6,20)
- at(-12,3,()=>{box(0,24,90,stone);box(-83,26,6,slate);roof(-89,33,55)
- rect(-2,-166,4,25,ink);rect(-9,-160,18,3,ink);oval(0,-166,3,3,gold)
- oval(0,-67,13,13,ink);oval(0,-67,10,10,'#ffe5ac');line(0,-67,0,-75,2,ink);line(0,-67,6,-65,2,ink)
- oval(0,-24,13,13,ink);rect(-13,-24,26,30,ink);oval(0,-23,10,10,'#995244');rect(-10,-23,20,28,'#995244');rect(-1,-32,2,36,ink);oval(-4,-10,1.6,1.6,gold);oval(4,-10,1.6,1.6,gold)
- })
- for(let j=0;j<3;j++)rect(-30,8+j*4,36,4,j%2?'#9b8195':'#dac0a8')
- at(31,14,light,.8);flowers(-37,10,.7)
-}
-function facility(k){
- box(0,32,7,slate);box(-7,28,31,stone)
- if(k==='urn'){at(15,-43,()=>{box(0,8,37,wood);box(-36,10,5,slate)
- for(let j=0;j<4;j++){let a=(j*9+t*8)%36;oval(Math.sin(a*.2)*4,-42-a,3+a*.18,5+a*.14,'rgba(230,222,240,'+(.6-a/65)+')')}});roof(-38,33,29);arch(0,5,10,15)}
- else{box(-38,34,6,slate);roof(-44,31,18);rect(-9,-15,18,20,ink);oval(0,-15,9,9,ink);for(let x of [-20,20])rect(x-3,-33,6,33,'#e5d2b7');rect(-2,-69,4,13,ink);rect(-6,-66,12,3,ink)}
-}
-function fire(){
- for(let j=0;j<7;j++){let x=Math.sin(j*13)*16,y=-35+Math.sin(j+t*8)*9;poly('#ff7c39',x-7,-9,x,y,x+8,-9);oval(x,-14,5,9,gold)}
- glow(0,-19,36)
-}
-function boat(){
- poly('#583445',-39,-18,-18,2,18,2,39,-18,0,-12)
- line(-38,-18,0,-12,3,gold);line(0,-12,39,-18,3,gold)
- rect(-2,-65,4,52,ink)
- for(let j=0;j<6;j++){let x=-21+j*7;poly(j%2?'#b64951':'#ffe4b6',x,-59,x+7,-59,x+10,-26,x+3,-26)}
- for(let j=-1;j<=1;j++){oval(j*11,-8,5,5,'#e9a054');oval(j*11,-8,2,2,ink)}
-}
-function sprite(k,i){
- if(!k||k==='path')return
- oval(3,3,k==='chapel'?49:21,k==='chapel'?23:9,shade)
- switch(k){
- case 'pine':pine(65+i%5*9);break
- case 'maple':maple();break
- case 'tree':pine(55);break
- case 'lamp':light();break
- case 'flowers':flowers();break
- case 'old':case 'grave':grave(k==='old');break
- case 'chapel':church();break
- case 'crypt':case 'urn':facility(k);break
- case 'ship':box(0,29,6,wood);boat();break
- case 'pyre':for(let j=0;j<4;j++)box(-5*j,21-j*2,4,wood);break
- }}
-function ghost(x,y,id){
- oval(x,y,11,4,shade)
- at(x,y-14+4*Math.sin(t*2+id),()=>{
- oval(0,-9,11,11,'#dcfff3');rect(-11,-9,22,13,'#dcfff3')
- for(let j=-1;j<=1;j++)oval(j*7,4,4,4,'#b3efdd')
- for(let j of [-1,1]){oval(j*4,-9,1.6,2.6,ink);oval(j*7,-5,2,1,'#fd99a3')}
- if(id%3===0)for(let j of [-1,1]){c.strokeStyle=ink;c.lineWidth=1;c.beginPath();c.arc(j*4,-9,4,0,7);c.stroke()}
- })
-}
-function mourner(x,y,id){
- oval(x,y,8,3,shade);at(x,y+Math.sin(t*10+id)*1.5,()=>{
- rect(-5,-6,3,6,ink);rect(2,-6,3,6,ink);poly(id%2?'#554068':'#363451',-8,-4,-5,-17,5,-17,8,-4)
- oval(0,-20,8,8,id%3?'#efb781':'#b87c64');rect(-5,-20,2,3,ink);rect(2,-20,2,3,ink)
- rect(-10,-25,20,3,ink);rect(-6,-33,12,9,ink);rect(-6,-27,12,2,'#996584')
- })
-}
-let W,H,ox,oy,S,mobile
-const pt=i=>[(X(i)-Y(i))*44,(X(i)+Y(i)-10)*22]
+const rnd=n=>Math.abs(Math.sin(n*12.9898+87)*43758.5453)%1
+const stone=['#9c9986','#565d5e','#343b42'],dark=['#56565b','#303440','#1d232b'],black='#11171e',brass='#c89659'
+const pt=i=>[(X(i)-Y(i))*29,(X(i)+Y(i)-18)*14.5]
+let W,H,S,ox,oy,zoom=1,dx=0,dy=0
 function view(){
- mobile=innerWidth<=830
- let w=mobile?W:W-330,h=mobile?H*.59:H
- S=Math.min((w-12)/990,(h-(mobile?84:135))/620)*zoom
- S=Math.max(.23,S);ox=w/2+dx;oy=h/2+dy+16*S-(mobile?14:26)
+ let phone=innerWidth<=800
+ S=Math.max(.25,Math.min((W-16)/1110,(H-(phone?88:138))/610))*zoom
+ ox=W/2+dx;oy=H/2-18+dy
 }
 function resize(){W=C.clientWidth;H=C.clientHeight;let d=Math.min(2,devicePixelRatio);C.width=W*d;C.height=H*d;view()}
-function centre(){dx=dy=0;zoom=1;view()}
-function magnify(n){zoom=Math.max(.7,Math.min(3.2,zoom*n));view()}
-function focusPlot(i){reset();target=i;tab='Estate';centre();zoom=1.45;view();dx=-pt(i)[0]*S;dy=-pt(i)[1]*S;view();render()}
-$('zoom').innerHTML='<button onclick="magnify(1.2)">＋</button><button aria-label="Centre estate" onclick="centre()">'+icon('home')+'</button><button onclick="magnify(.83)">−</button>'
-const rnd=j=>Math.abs(Math.sin(j*73.46+38)*9271)%1
-const order=range.slice().sort((a,b)=>pt(a)[1]-pt(b)[1])
-function terrain(i){
- let k=g.tiles[i],path=k==='path',x=X(i),y=Y(i)
- if(shore(i)){box(26,44.4,26,['#5f8865','#745758','#53465b']);box(8,44.4,8,['#5f8865','#537651','#365c50'])}
- tile(0,44.45,['#80a76a','#88b074','#79a16a','#8eb271'][i%4])
- if(path){
- tile(0,44.4,'#c89972');tile(-1,42,'#e7c28d')
- for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)at(14*(a-b),0,()=>tile(7*(a+b)-1,13,'#'+['edcd98','dfb686','f1d29d'][Math.floor(rnd(i+a+b)*3)]))
- }else{
- for(let j=0;j<10;j++){
- let a=(rnd(i*33+j)-.5)*36,b=(rnd(i*72+j)-.5)*35,u=a-b,v=(a+b)/2
- line(u,v,u+1,v-3,1.7,j%2?'#b4ca72':'#669560')
- if(j===4&&i%3===1)oval(u,v-4,2,2,'#ffe3a0')
+function home(){zoom=1;dx=dy=0;view()}
+function zoomBy(n){zoom=Math.max(.65,Math.min(4.5,zoom*n));view()}
+function pillar(h){
+ box(0,6,5,dark);box(-4,4,h,stone);box(-h,6,5,stone)
+ poly('#262a30',-6,-h-5,0,-h-25,6,-h-5,0,-h-2)
+ line(-5,-h-5,0,-h-25,1,'#9c9278')
+}
+function lancet(x,y,w,h,lit){
+ let f=lit?'#eab368':'#485463'
+ poly('#0f161d',x-w,y,x-w,y-h,x,y-h-w*1.6,x+w,y-h,x+w,y)
+ poly(f,x-w+2,y-2,x-w+2,y-h,x,y-h-w,x+w-2,y-h,x+w-2,y-2)
+ line(x,y,x,y-h-w,1.6,black);line(x-w,y-h+2,x+w,y-h+2,1.5,black)
+ if(lit)glow(x,y-h/2,18)
+}
+function wall(side,h,lit,i){
+ c.save();c.transform(side,.5,0,1,0,-14.5)
+ rect(-.4,-h,30,h,side>0?'#47494b':'#626562')
+ for(let n=1;n<h/7;n++){
+ line(0,-7*n,29,-7*n,.7,'#242b3277');line(n%2?8:20,-7*n,n%2?8:20,7-7*n,1,'#272a3077')
+ }
+ rect(0,-h,29,3,'#aaa18d');rect(0,-h+3,29,2,black);rect(0,-4,29,4,'#292d34')
+ if(h>15)lancet(14,-8,7,h-25,lit)
+ c.restore()
+ if(h>15)at(side*28,0,()=>pillar(h))
+}
+function rail(side,h=16){
+ c.save();c.transform(side,.5,0,1,0,-14.5)
+ for(let x=0;x<=29;x+=5){rect(x,-h,1.6,h,black);poly(black,x-1,-h+1,x+1,-h-5,x+3,-h+1)}
+ rect(0,-h+3,30,2,black);rect(0,-4,30,2,black);c.restore()
+}
+function lamp(){
+ box(0,5,4,dark);rect(-1.5,-31,3,30,black);rect(-5,-41,10,12,black);rect(-3,-40,6,9,'#ffdb8f')
+ poly(black,-7,-41,0,-49,7,-41);rect(-.6,-52,1.5,21,black)
+ glow(0,-36,30+2*Math.sin(t*3));oval(0,0,18,8,'#ffc05522')
+}
+function yew(h){
+ rect(-2,-14,4,16,black)
+ for(let j=0;j<4;j++){
+ let w=(.21-j*.025)*h,b=-3-j*h*.18
+ poly('#101f23',-w,b,0,b-h*.55,w,b,3,b+4)
+ poly('#243a37',-w,b,0,b-h*.55,-1,b+4)
+ poly('#42554a',-w,b,0,b-h*.55,-w*.65,b)
  }}
- if((x===0||y===0)&&!path){
- for(let j=-2;j<=2;j++)at((x===0?-1:1)*(22+j*9),-11+j*4.5,()=>{box(0,9,12,slate);box(-12,10,4,stone)})
+function thorn(h,seed){
+ function limb(x,y,l,a,n){
+ let u=x+l*Math.sin(a),v=y-l*Math.cos(a)
+ line(x,y,u,v,n*1.2,'#141b20')
+ if(n>1){limb(u,v,l*.73,a-.36-rnd(seed+x)*.45,n-1);limb(u,v,l*.87,a+.16+rnd(seed+y)*.57,n-1)}
  }
- if(tool&&!problem(i,tool)){
- let happy=tool===rite()&&met(chosen,i)
- tile(0,42,happy?'#fff2a2aa':'#a9ffe17a');tile(0,37,happy?'#d1cf65':'#77b888')
- if(happy)oval(0,0,5,3,'#fffaca')
- }
- if(tool===rite()&&k===wish(chosen)){oval(0,0,26,13,'#fff8b1') }
- if(i===target||i===hover){tile(0,44,tool&&problem(i,tool)?'#fb868d':'#fff2ba');tile(0,39,'#bdac75')}
+ limb(0,0,h*.39,rnd(seed)*.5-.25,5)
 }
-function animate(j){
- let r=j.route,a=j.elapsed/.62
- function where(n){
- let u=Math.min(r.length-1,Math.max(0,n)),l=Math.floor(u),b=pt(r[l]),d=pt(r[Math.min(l+1,r.length-1)])
- return b.map((v,i)=>v+(d[i]-v)*(u-l))
- }
- let [x,y]=where(a),end=a>=r.length,[u,v]=pt(j.i),k=g.tiles[j.i]
- for(let m=1;m<=5;m++){
- let [b,d]=where(a-m*.52)
- if(a>m*.52)mourner(b+(m%2?9:-9)+(end?(m-3)*14:0),d+(end?24:5),m)
- }
- if(!end)at(x,y-10,()=>{box(0,15,9,wood);rect(-2,-15,3,11,gold);rect(-6,-12,11,3,gold)})
- let last=Math.max(0,j.elapsed-duration(j)+3)
- if(end&&k==='pyre')at(u,v-4,fire)
- if(end&&k==='ship'&&last>0)at(u+(X(j.i)===10?1:-1)*last*39,v+last*21,boat)
- ghost(x+23,y-16-(met(j.id,j.i)?last*30:0),j.id)
+function marker(i){
+ box(0,10,4,dark)
+ if(i%3){rect(-3,-25,6,23,'#797973');rect(-1,-25,4,23,'#4d5357');rect(-9,-20,18,4,'#767978')}
+ else{box(-3,8,14,stone);rect(-1,-17,2,11,black);rect(-4,-14,8,2,black)}
 }
-function draw(){
- let d=C.width/W;c.setTransform(d,0,0,d,0,0)
- let sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#254856');sky.addColorStop(.58,'#38777a');sky.addColorStop(1,'#203d53');c.fillStyle=sky;c.fillRect(0,0,W,H)
- for(let i=0;i<340;i++){
- let x=rnd(i)*W+8*Math.sin(t*.5+i),y=rnd(499+i)*H
- oval(x,y,4+rnd(i+77)*15,1,'#89d6bc32')
- if(i%13===0){oval(x,y,10,4,'#286057');oval(x-2,y-1,8,3,'#659863');if(i%3)oval(x,y-4,3,2,'#ffb7ac')}
+function figure(x,y,s=1,staff=false){
+ at(x,y,()=>{
+ oval(0,0,6,2.5,'#0c121590');rect(-3,-6,2,6,black);rect(1,-6,2,6,black)
+ poly(staff?'#634240':'#12151e',-5,-3,-3,-14,3,-14,6,-3)
+ rect(-2,-14,1.6,7,staff?'#e8c484':'#787c83');oval(0,-16,3.4,4,'#b39e84')
+ rect(-5,-20,10,2,black);rect(-3,-24,6,5,black)
+ },s)
+}
+function furnishing(r,i,n){
+ let k=r.k
+ if(k==='grave'){if(n<r.used)marker(i);else{tile(0,17,'#393431');tile(-1,12,'#52473d')}return}
+ if(k==='ship'){if(n===1){poly('#251f22',-35,-16,-18,1,18,1,35,-16,0,-10);rect(-1,-54,2,45,black);poly('#813f36',-17,-48,14,-48,19,-19,-12,-19);line(0,-47,0,-22,2,brass)}return}
+ if(k==='pyre'){if(n%4===0){for(let j=0;j<5;j++)box(-4*j,19-j,3,wood)
+ if(booked(r).some(j=>j.left)){for(let m=-2;m<=2;m++)poly('#e6853e',m*5-6,-17,m*5,-38+Math.sin(t*7+m)*9,m*5+6,-17);glow(0,-29,32)}}return}
+ if(k==='chapel'&&n===0){box(0,15,15,stone);rect(-1.5,-47,3,36,brass);rect(-10,-39,20,3,brass);glow(0,-37,23)}
+ else if(k==='crypt'){if(n<Math.ceil(r.used/3))box(0,16,14,stone);else if(n===0)marker(0)}
+ else if(k==='kiln'&&n%4===0){box(0,20,32,dark);box(-32,21,4,stone);lancet(0,6,9,13,true);box(-35,7,37,dark)}
+ else if((n%4===0&&n<slots(r)*4)||k==='chapel'&&n%2===0){
+ box(0,15,9,['morgue','embalm'].includes(k)?stone:wood)
+ if(k==='embalm'){for(let m=-1;m<=1;m++){rect(7*m,-20,4,11,'#384d45');rect(7*m+1,-23,2,3,brass)}}
+ if(k==='morgue'){oval(0,-10,13,5,'#c4c1ae');line(-8,-9,2,-13,1,'#757472')}
+ if(k==='shop'){poly('#492f22',-13,-10,-5,-17,11,-14,14,-9,8,-5,-8,-6);line(-8,-11,8,-10,1.5,brass)}
+ if(k==='desk'){rect(-6,-12,8,5,'#e4d3ae');rect(8,-22,2,11,'#e9b975');glow(9,-22,15)}
  }
- c.translate(ox,oy);c.scale(S,S)
- tile(31,504,'#81cbbb77');tile(31,498,'#345f6c');tile(25,490,'#a1e6cf88')
- for(let i of order)at(...pt(i),()=>terrain(i))
- for(let i of order)at(...pt(i),()=>{
- let k=g.tiles[i]
- if(k==='ship'&&g.jobs.some(j=>j.i===i&&j.elapsed>duration(j)-3))box(0,29,6,wood)
- else sprite(k,i)
- if(tool&&tool!=='clear'&&(i===target||i===hover)&&!problem(i,tool)){c.globalAlpha=.65;sprite(tool,i)}
+ if(r.gear&&n===1){box(0,12,19,wood);rect(-2,-15,3,10,brass)}
+}
+const order=all.slice().sort((i,j)=>pt(i)[1]-pt(j)[1])
+function terrain(i,r){
+ let k=g.tiles[i],x=X(i),y=Y(i),outdoor=!r||['grave','pyre','ship'].includes(r.k)
+ if(x===18||y===18)box(19,29.4,19,dark)
+ tile(0,29.6,['#3b4a41','#414e45','#404b41','#3e4b43'][i%4])
+ if(k==='path'||!outdoor||r?.k==='ship'){
+ tile(0,29.4,k==='path'?'#4c4b45':'#393c3b')
+ for(let a of [-1,1])for(let b of [-1,1])at((a-b)*7.25,(a+b)*3.625,()=>tile(0,13.9,k==='path'?['#857e6e','#968c78','#736f65'][Math.floor(rnd(i+a+b)*3)]:r.k==='ship'?'#624839':(a===b?'#858179':'#616461')))
+ }else{
+ for(let j=0;j<8;j++){
+ let a=(rnd(i*23+j)-.5)*25,b=(rnd(i*17+j)-.5)*25
+ line(a-b,(a+b)/2,a-b+1,(a+b)/2-2,1.3,j%2?'#273931':'#68715a')
+ }}
+ if(r&&r.id===selected)tile(0,29,'#ffbf4836')
+ if(tool&&onPath(i))tile(0,29,route(gate,i)?'#73c69c44':'#d3484e66')
+ if((tool==='lamp'||tool==='rose'||tool==='yew'||tool==='bench')&&hover>=0&&dist(i,hover)<=2)tile(0,29,'#f6d18b38')
+}
+function structures(i,r){
+ let x=X(i),y=Y(i),k=g.tiles[i]
+ if(x===0||y===0){
+ for(let s of [1,-1])if(s===1?y===0:x===0){rail(s,23);if(i%3===0)pillar(24)}
+ }
+ if(r){
+ let a=r.cells[0],b=r.cells.at(-1),outside=['grave','pyre','ship'].includes(r.k),h=r.k==='chapel'?65:42
+ if(r.k!=='ship'){
+ for(let s of [1,-1])if(s===1?y===Y(a):x===X(a)){
+ if(outside)rail(s);else wall(s,h,!!r.staff&&!!r.doors.length,i)
+ }
+ if(i===a&&!outside){
+ if(r.k==='chapel'){
+ box(-h,13,32,dark);lancet(0,-h+2,5,16,true)
+ poly('#151b24',-15,-h-32,0,-h-89,15,-h-32,0,-h-25)
+ poly('#343944',-15,-h-32,0,-h-89,0,-h-25)
+ rect(-1,-h-103,2,19,black);rect(-6,-h-97,12,2,black)
+ }else pillar(h+8)
+ }
+ if(y===Y(b)&&!onPath(i+N))at(0,29,()=>wall(-1,8,false,i))
+ if(x===X(b)&&!onPath(i+1))at(0,29,()=>wall(1,8,false,i))
+ }
+ let n=r.cells.indexOf(i)
+ furnishing(r,i,n)
+ if(n%4===1&&n/4<r.staff&&r.doors.length){
+ let busy=r.k==='shop'&&g.stock<8||booked(r).filter(j=>j.left).length>Math.floor(n/4)
+ figure(6+(busy?Math.sin(t*3)*5:0),5+Math.sin(t*2+i)*1.5,1,true)
+ }
+ }
+ if(i===gate){for(let s of [-1,1])at(s*23,0,()=>pillar(43));poly(black,-24,-42,0,-64,24,-42,0,-58);glow(0,-54,18)}
+ if(k==='lamp')lamp()
+ if(k==='bench'){box(0,14,7,wood);rect(-13,-15,25,6,'#573c32')}
+ if(k==='rose'){for(let j=0;j<12;j++){let a=Math.sin(j*2)*12,b=Math.cos(j*2)*5;oval(a,b,6,4,'#202d27');oval(a,b-5,3,2,'#933d49')}}
+ if(k==='yew')yew(58)
+ if(k==='fence'){rail(1);if(g.tiles[i+N]==='fence'||g.tiles[i-N]==='fence')rail(-1)}
+}
+function procession(j){
+ let [x,y]=pt(j.at),[a,b]=pt(j.walk[0]??j.at)
+ if(j.left){let r=byId(j.room),station=booked(r).filter(b=>b.left).indexOf(j);[x,y]=pt(r.cells[station*4]);y+=7}
+ else if(!j.walk.length){x+=Math.sin(j.id*7)*12;y+=Math.cos(j.id*7)*6}
+ else{x+=(a-x)*j.travel;y+=(b-y)*j.travel}
+ at(x,y,()=>{
+ if(j.step===chain(j).length-1&&j.walk.length){
+ let dir=Math.sign(a-pt(j.at)[0]),v=Math.sign(b-pt(j.at)[1])
+ for(let n=1;n<=3;n++)figure(-dir*n*9,-v*n*4.5,.82)
+ }
+ box(-4,10,6,['#916545','#633f31','#35282a']);line(-4,-10,4,-10,1.6,brass)
+ figure(9,2,.86)
+ if(j.id===focusId){poly(gold,-6,-39,6,-39,0,-30)}
  })
- for(let j of g.jobs)animate(j)
- for(let j of g.done)if(!j.peace){let [x,y]=pt(j.i);ghost(x+Math.sin(t+j.id)*18,y-12,j.id)}
- let [a,b]=pt(24)
- ghost(a+50,b+29,chosen)
- for(let m=0;m<3;m++){
- let [x,y]=pt([61,71,38][m]);mourner(x+Math.sin(t*.53+m)*37,y+Math.sin(t*.53+m)*18,m)
+}
+function label(x,y,s,f){
+ c.font='600 12px Georgia';let w=c.measureText(s).width+16
+ rect(x-w/2-1,y-14,w+2,22,'#746449');rect(x-w/2,y-13,w,20,'#10181df5');c.textAlign='center';c.fillStyle=f;c.fillText(s,x,y+1)
+}
+function scenery(){
+ let bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#444d50');bg.addColorStop(.44,'#283b41');bg.addColorStop(1,'#111c26')
+ c.fillStyle=bg;c.fillRect(0,0,W,H)
+ for(let i=0;i<280;i++)oval(rnd(i)*W+Math.sin(i+t*.4)*12,rnd(i+211)*H,3+rnd(i+35)*26,.8,'#91a8a51f')
+ c.save();c.translate(ox,oy);c.scale(S,S)
+ for(let n=0;n<3;n++)for(let j=-2;j<26;j++)for(let s of [-1,1]){
+ let a=n*19+j+29*s
+ at((j-n*2)*29*s,(-18+j-n*3)*14.5-72,()=>{if(j%4===0)thorn(84+rnd(a)*62,a);else yew(68+rnd(a)*77)})
  }
- for(let i=0;i<34;i++){let x=rnd(i)*950-475,y=(rnd(i+1)*620+t*13)%620-340;oval(x+Math.sin(i+t)*12,y,3,1.6,'#ffc767b8')}
+ let fog=c.createLinearGradient(0,-420,0,-100)
+ fog.addColorStop(0,'#89909545');fog.addColorStop(1,'#64797d00')
+ rect(-1100,-700,2200,650,fog)
+ tile(22,564,'#243036');tile(18,558,'#515f62')
+ let plan=tool&&hover>=0&&(drag?.a??0)>=0?shape(drag?.a??hover,hover,tool):[],err=plan.length?invalid(plan,tool):''
+ let cells=new Map()
+ for(let r of g.rooms)for(let i of r.cells)cells.set(i,r)
+ let hints=of('morgue').length?of('grave').length?[]:area(P(10,8),P(12,10)):area(P(5,7),P(7,9))
+ for(let i of order)at(...pt(i),()=>{
+ terrain(i,cells.get(i))
+ if(hints.includes(i)&&!cells.get(i)&&!g.tiles[i]&&(!tool||tool===(!of('morgue').length?'morgue':'grave'))){tile(0,28,'#dbbb7666');tile(0,25,'#414e43')}
+ })
+ for(let i of order)at(...pt(i),()=>structures(i,cells.get(i)))
+ for(let j of g.jobs)procession(j)
+ for(let j of g.done)if(!j.peace){
+ let [x,y]=pt(j.room);x+=Math.sin(j.id+t*.45)*20;y+=Math.cos(j.id+t)*5
+ oval(x,y-22,6,13,'#aedcd78c');poly('#a9d6cc88',x-6,y-24,x+6,y-24,x+9,y,x-3,y-7)
+ }
+ for(let i of plan)at(...pt(i),()=>{tile(0,29,err||tool==='clear'?'#f16362bb':'#8bcba5cc');tile(0,26,'#20373366')})
+ if(!tool&&hover>=0)at(...pt(hover),()=>tile(0,29,'#ffe4a64d'))
+ c.restore()
+ let vignette=c.createRadialGradient(W/2,H/2,H*.22,W/2,H/2,Math.max(W,H)*.65)
+ vignette.addColorStop(0,'#08112000');vignette.addColorStop(1,'#060c18ad')
+ c.fillStyle=vignette;c.fillRect(0,0,W,H)
+ for(let i=0;i<12;i++){
+ let x=(rnd(i+63)*(W+500)+t*(4+i%3))%(W+500)-250
+ at(x,H*rnd(i+85),()=>{c.scale(1,.19);let a=c.createRadialGradient(0,0,0,0,0,210);a.addColorStop(0,'#b5c4c71a');a.addColorStop(1,'#82939b00');oval(0,0,210,210,a)})
+ }
+ for(let i=0;i<160;i++){let x=(rnd(i)*W+t*63)%W,y=(rnd(i+5)*H+t*250)%H;line(x,y,x+2,y+8,.7,'#c4d6de38')}
+ for(let r of g.rooms){
+ let [x,y]=pt(r.cells.at(-1)),[a,b]=pt(r.cells[0]),count=booked(r).length,problem=!r.staff||!r.doors.length||free(r)<=0
+ if(tool&&hover>=0&&dist(hover,r.cells.at(-1))<3)continue
+ if(S<.5&&!problem&&r.id!==selected)continue
+ let s=name(r.k)+(problem?(free(r)<=0?' · full':' !'):r.k==='shop'?' · '+g.stock+'/8':count?' · '+count+' in':'')
+ label(ox+(x+a)*S/2,oy+(y+20)*S,s,problem?'#ff987c':r.id===selected?'#ffdf8e':'#dfd1b8')
+ }
+ if(hover>=0&&tool){
+ let i=plan[0],j=plan.at(-1),tip=err||(tool==='clear'?'Remove':(isRoom(tool)?(X(j)-X(i)+1)+' × '+(Y(j)-Y(i)+1)+' · ':'')+'£'+price(tool,plan.length))
+ $('hover').innerText=tip;$('hover').style.left=Math.max(0,Math.min(W-185,ox+pt(hover)[0]*S+18))+'px';$('hover').style.top=Math.max(5,oy+pt(hover)[1]*S-35)+'px'
+ }else $('hover').innerText=''
 }
 function hit(e){
- let a=(e.offsetX-ox)/S/88,b=(e.offsetY-oy)/S/44+5,x=Math.round(b+a),y=Math.round(b-a)
- return x<0||x>10||y<0||y>10?-1:pos(x,y)
+ let a=(e.offsetX-ox)/(58*S),b=(e.offsetY-oy)/(29*S)+9,x=Math.round(b+a),y=Math.round(b-a)
+ return x<0||x>=N||y<0||y>=N?-1:P(x,y)
 }
-let drag
-C.onpointerdown=e=>{if(e.button)return;drag=[e.clientX,e.clientY,dx,dy];C.setPointerCapture(e.pointerId)}
+C.onpointerdown=e=>{
+ if(e.button!==0)return
+ hover=hit(e);drag={a:hover,x:e.clientX,y:e.clientY,dx,dy,pan:!tool||e.shiftKey}
+ C.setPointerCapture(e.pointerId)
+}
 C.onpointermove=e=>{
- if(!drag){hover=hit(e);return}
- let x=e.clientX-drag[0],y=e.clientY-drag[1]
- if(Math.hypot(x,y)>5||drag[4]){drag[4]=1;dx=drag[2]+x;dy=drag[3]+y;view()}
+ hover=hit(e)
+ if(!drag)return
+ let u=e.clientX-drag.x,v=e.clientY-drag.y
+ if(drag.pan&&Math.hypot(u,v)>4){dx=drag.dx+u;dy=drag.dy+v;drag.moved=true;view()}
 }
-C.onpointerup=e=>{if(drag&&!drag[4])place(hit(e));drag=null}
+C.onpointerup=e=>{
+ if(!drag)return
+ let a=drag.a,b=hit(e),m=drag.moved;drag=null
+ if(!m){
+ let labelRoom=!tool&&g.rooms.find(r=>{
+ let [x,y]=pt(r.cells.at(-1)),[u]=pt(r.cells[0])
+ return Math.abs(e.offsetX-ox-(x+u)*S/2)<38&&Math.abs(e.offsetY-oy-(y+20)*S+3)<11
+ })
+ if(labelRoom)inspectRoom(labelRoom.id);else build(a,b)
+ }
+ if(e.pointerType==='touch')hover=-1
+}
 C.onpointercancel=()=>drag=null
 C.onpointerleave=()=>hover=-1
-C.oncontextmenu=e=>{e.preventDefault();reset();render()}
-C.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.1:.91)}
-onkeydown=e=>{if($('modal').open)return;if(e.key==='Escape'){reset();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
-onresize=resize
-onpagehide=save
-let before=performance.now()
+C.oncontextmenu=e=>{e.preventDefault();cancel();render()}
+C.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY>0?.9:1.11)}
+onkeydown=e=>{if($('modal').open)return;if(e.key==='Escape'){cancel();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
+onresize=resize;onpagehide=save
+let last=performance.now(),ui=0
 function frame(now){
- let dt=Math.min(.1,(now-before)/1000)*speed;before=now
- if(!$('modal').open&&dt){t+=dt;tick(dt)}
- for(let j of g.jobs){let el=$('timer'+j.id);if(el)el.innerText=Math.ceil(duration(j)-j.elapsed)+'s'}
- draw();requestAnimationFrame(frame)
+ let dt=Math.min(.12,(now-last)/1000);last=now;t+=dt
+ if(speed&&!$('modal').open){tick(dt*speed);ui+=dt;if(ui>.45){refresh();save();ui=0}}
+ c.setTransform(C.width/W,0,0,C.height/H,0,0);scenery()
+ requestAnimationFrame(frame)
 }
-resize();render();requestAnimationFrame(frame)
+resize();pace(0);render();requestAnimationFrame(frame)
 </script>
 </html>
