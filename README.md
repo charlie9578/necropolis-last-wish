@@ -1,26 +1,28 @@
-# Necropolis: Last Wish
+# Necropolis · Last Wish
 
-An Ant Tea Games prototype about running a tiny island cemetery. Help eight souls find peace, then keep playing to see how your estate fills up.
+**Blackmere Cemetery** is a gothic, isometric funeral-estate simulation from Ant Tea Games.
 
-## Play
+Download [index.html](index.html) and open it in a desktop browser. No server or installation is needed. The game starts paused. It saves locally when browser storage is available, independently of the original prototype.
 
-Download [index.html](index.html) and open it in a modern browser. Everything runs locally. No dependencies, build or server required. For an itch.io HTML upload, zip the file with index.html at the root.
+## Opening the gates
 
-1. Choose one of three clients. Read their last wish and select **Plan**.
-2. Pick a plot. Gold means the requested decoration is already adjacent, including diagonals. You can also place the decoration yourself using the bottom toolbar.
-3. Start the procession. The fee arrives when the ceremony ends. Overlap services if you have the cash.
-4. Open **Estate** to locate a haunting. Add the missing decoration to help that soul move on.
+1. Select **Mortuary** and drag over the nine outlined tiles. Click once for a smaller 2 × 2 room instead.
+2. Do the same for **Graveyard** beside the central road. The existing gas lamp covers the suggested site. Plant a yew nearby for the second funeral.
+3. Press **1×**. Check the **Ledger** for incoming requests and click a name to see their route. A highlighted stage shows the current destination.
+4. Start planning the crematorium. Two coffins are in reserve. Each additional import costs £62 at the mortuary. A staffed Coffin works supplies the whole estate, up to eight in reserve.
 
-Graves are permanent. Ship funerals need the lower shoreline. Ships and pyres free their plots. Crematoria and catacombs cost more up front but can be reused for £15.
+## Running Blackmere
 
-Drag to pan, scroll to zoom, press Space to pause and Escape to cancel placement. The house button recentres the view. Open **?** for the handbook or to reset the estate. The game uses local browser storage when available.
+- Connect a room edge to the gate with flagstones. Drag to lay a continuous path. Processions only travel on connected paths.
+- Each room includes one worker. Every four tiles support one worker, up to four. Select a room to hire, dismiss or improve equipment. Staff work in parallel. Equipment shortens service by 38%.
+- All cases pass through Reception, Mortuary and Chapel. Catacombs and ship funerals also need the Embalming hall before the chapel. A quay must touch either lower riverbank.
+- Burial uses one permanent tile. Catacombs hold three people per tile. Other facilities can be reused. The Ledger lets you prioritise a case for the next available worker.
+- Place the requested tribute within two horizontal or vertical steps of any tile of the final site. A fulfilled wish earns £45 extra. Otherwise a spirit lingers until you add the tribute. Each haunting costs one renown per midnight.
+- Waiting over 65 seconds costs £40 and four renown. Benches halve waiting distress within two steps. Low renown reduces fees.
+- Each day lasts two minutes at normal speed. Check **Staff** for payroll, supplies and credit. The first goal is 15 souls at rest. Play continues afterwards.
 
-## First playtest
+Right-click or Escape cancels construction. Drag without a tool, or Shift-drag, to pan. Scroll to zoom. Space toggles pause. Open **?** for instructions and reset.
 
-This version focuses on placement, timing and wishes. Ten opening cases repeat with new names. Reputation tracks performance. There is no bankruptcy or staff management yet. Processions prefer paths and take shortcuts across the grounds.
+## Prototype scope
 
-Things to watch during playtesting
-
-- Can you tell where Agnes wants to rest without reading the handbook?
-- Is it worth investing in shared facilities early?
-- Does resolving a haunting feel satisfying?
+One 19 × 19 estate, ten recurring commissions and five final rites. Interiors and equipment are placed automatically. Staff are assigned to a facility. There is no individual shift scheduling. The simulation and Canvas artwork are embedded in the HTML file.
