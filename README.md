@@ -1,28 +1,29 @@
 # Necropolis · Last Wish
 
-**Blackmere Cemetery** is a gothic, isometric funeral-estate simulation from Ant Tea Games.
+**The Second Funeral** — an Ant Tea Games management game.
 
-Download [index.html](index.html) and open it in a desktop browser. No server or installation is needed. The game starts paused. It saves locally when browser storage is available, independently of the original prototype.
+Everyone gets two funerals. The living arrange the first. The dead choose the second.
 
-## Opening the gates
+Download **index.html** and open it in a desktop browser. The game, artwork and bell sounds run locally without dependencies. A separate local save keeps the earlier Blackmere prototype untouched. Returning estates open paused.
 
-1. Select **Mortuary** and drag over the nine outlined tiles. Click once for a smaller 2 × 2 room instead.
-2. Do the same for **Graveyard** beside the central road. The existing gas lamp covers the suggested site. Plant a yew nearby for the second funeral.
-3. Press **1×**. Check the **Ledger** for incoming requests and click a name to see their route. A highlighted stage shows the current destination.
-4. Start planning the crematorium. Two coffins are in reserve. Each additional import costs £62 at the mortuary. A staffed Coffin works supplies the whole estate, up to eight in reserve.
+## Your first evening
 
-## Running Blackmere
+Open the gates. Arthur McBride wants a woodland burial and a cup of tea afterwards. His graveyard already has a yew. In **Build → Rooms**, select **Tea room** and click the top-left square of the marked rectangle or drag across it. The lantern bearer handles the rest.
 
-- Connect a room edge to the gate with flagstones. Drag to lay a continuous path. Processions only travel on connected paths.
-- Each room includes one worker. Every four tiles support one worker, up to four. Select a room to hire, dismiss or improve equipment. Staff work in parallel. Equipment shortens service by 38%.
-- All cases pass through Reception, Mortuary and Chapel. Catacombs and ship funerals also need the Embalming hall before the chapel. A quay must touch either lower riverbank.
-- Burial uses one permanent tile. Catacombs hold three people per tile. Other facilities can be reused. The Ledger lets you prioritise a case for the next available worker.
-- Place the requested tribute within two horizontal or vertical steps of any tile of the final site. A fulfilled wish earns £45 extra. Otherwise a spirit lingers until you add the tribute. Each haunting costs one renown per midnight.
-- Waiting over 65 seconds costs £40 and four renown. Benches halve waiting distress within two steps. Low renown reduces fees.
-- Each day lasts two minutes at normal speed. Check **Staff** for payroll, supplies and credit. The first goal is 15 souls at rest. Play continues afterwards.
+Check **Ledger** to read each person's wishes. Eleanor wants black roses within two steps of the graveyard. Choose **Build → Grounds** and plant them before her burial ends. Plan for cremation next.
 
-Right-click or Escape cancels construction. Drag without a tool, or Shift-drag, to pan. Scroll to zoom. Space toggles pause. Open **?** for instructions and reset.
+## Keep the gates open
 
-## Prototype scope
+- **Rooms** provide services such as music, viewing, feasts and tea. Each soul has a different itinerary. A star indicates a preferred stop. Set how long to wait for unavailable preferred services under **Staff**. Essential stops stay in the queue.
+- **Rites** include burial, cremation, open pyres, ship funerals, catacombs and celestial departures. A quay must touch the south bank. Graveyards hold one burial per tile and catacombs hold three. Occupied memorials remain.
+- **Grounds** include paths, railings, benches, trees, lamps and roses. Drag paths to connect buildings to the gate. Gold thresholds mark doors. Tribute distance counts horizontal and vertical steps from any tile of the rite facility.
+- **Construction** starts with a 2 × 2 click or a larger drag. Inspect an idle room to move its door to an adjacent connected path or reposition its furnishing. Expand throughput with a second station and worker. Four tiles support one worker up to four workers. Sextons require no separate workstation.
+- **Guides** escort souls and return to the gate. A guide can leave a waiting soul if a facility is missing. Hire more guides in Staff. Benches reduce waiting distress nearby.
+- **Supplies** start with two coffins. Graves, cremations and vaults each consume one. Imports cost £62. A connected, staffed Coffin works makes stock automatically.
+- **Finances** settle at midnight every two real minutes at normal speed. Staff lists costs and credit options. Delays over 70 seconds reduce the fee by £35. A perfect farewell earns £45 extra.
 
-One 19 × 19 estate, ten recurring commissions and five final rites. Interiors and equipment are placed automatically. Staff are assigned to a facility. There is no individual shift scheduling. The simulation and Canvas artwork are embedded in the HTML file.
+Help 15 souls receive every wish. The estate stays open afterwards. Fifteen authored itineraries recur with new names.
+
+## Controls
+
+Space pauses or resumes. Escape or right-click cancels placement. Drag to pan when no tool is selected, or Shift-drag. Wheel to zoom. V cycles automatic roofs, roofs up, cutaway and plan. Click a soul or its ledger entry for details. The question mark opens instructions, sound settings and reset.
