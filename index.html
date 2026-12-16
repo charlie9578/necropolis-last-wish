@@ -40,24 +40,54 @@ hr{border:0;border-top:1px solid var(--edge);margin:14px 0}dialog{max-width:min(
 @media(max-width:800px){header{height:54px;gap:5px}header strong{font-size:15px}header small{font-size:9px;letter-spacing:0}header>div:not(.row){padding-left:4px}header .title,header .optional{display:none}header button{padding:6px}main{height:calc(100dvh - 54px);grid-template-columns:100%;grid-template-rows:60% 40%}nav button{padding:6px}#paper{padding:7px 12px}#guide{top:4px;left:4px;padding:5px;max-width:calc(100% - 105px)}#camera{top:4px;right:4px}#camera button{padding:4px 7px}#inspect{bottom:3px;left:3px;right:3px;padding:6px;font-size:12px;max-height:38%;overflow:auto}#inspect h3{font-size:15px}#inspect p{font-size:11px}#inspect .row{gap:4px}footer{display:none}}
 .jump{position:sticky;top:-15px;background:#181e21;padding:5px 0;gap:4px}.jump button{flex:1;padding:5px;text-align:center;font-size:12px}
 @media(max-width:800px){.jump{top:-7px}}
+:root{--side:322px;--gold:#debd86;--panel:#151d22;--edge:#48483f;--muted:#b2b9b6}
+header{background:linear-gradient(#1c252b,#12191e);height:70px}
+main{height:calc(100dvh - 70px)}
+aside{box-shadow:-3px 0 14px #0006;z-index:1}
+.entry{background:#1d282d;border-color:#354248;padding:8px 11px}
+.entry.active{background:#443724;border-color:#cfa966}
+#paper{padding:14px;overflow-anchor:none}
+#paper small{margin:11px 0 6px}
+#paper .jump{top:-14px;background:#151d22;padding:5px 0 9px}
+#paper .jump button{padding:7px 2px}
+#inspect{padding:10px 14px;max-height:36%;overflow:auto}
+#inspect .row{gap:6px}#inspect button{font-size:12px;padding:6px 9px}
+#inspect h3{font:19px Georgia;color:#e7cf9f}
+#guide{max-width:calc(100% - 215px)}
+dialog{background:linear-gradient(145deg,#18252b,#11171d);box-shadow:0 0 0 4px #11191e,0 0 0 5px #867250,0 14px 55px black}
+dialog.story{text-align:center;padding:32px 35px}
+.story h2{font:30px Georgia;color:#f0ddbb}
+.story p{font:italic 18px/1.55 Georgia;color:#d5d1c4}
+.story button{background:#c9aa71;color:#171e24;padding:11px 28px;font-weight:bold}
+.story small{margin:8px 0 18px;letter-spacing:3px}
+#paper h3{font-size:19px}
+@media(max-width:800px){header{height:54px}main{height:calc(100dvh - 54px)}#guide{max-width:calc(100% - 160px)}#inspect{padding:4px 8px}#inspect h3{font-size:15px}}
+
 </style>
 <header><div class="row title"><svg viewBox="0 0 32 48" style="height:50px;width:35px" fill="none" stroke="currentColor"><path d="M16 0v48M2 16h28M8 11l8 5 8-5M9 26l7 15 7-15M16 4L2 26l14 18 14-18Z"/></svg><h1>Necropolis<small>Last Wish</small></h1></div>
-<span class="space"></span><div><small>Treasury</small><strong id="cash"></strong></div><div><small>Renown</small><strong id="rep"></strong></div><div><small>At rest</small><strong id="souls"></strong></div><div class="optional"><small>Unquiet</small><strong id="lost"></strong></div><span class="space"></span><div><small id="day"></small><strong id="clock"></strong></div><span class="row" id="speed"></span><button onclick="help()">?</button></header>
-<main><div id="scene"><canvas id="world"></canvas><div id="guide"></div><div id="camera"><button onclick="zoomBy(.82)">−</button><button title="Recentre" onclick="home()">⌂</button><button onclick="zoomBy(1.22)">+</button></div><div id="inspect"></div><div id="hover"></div><div id="notice"></div></div>
+<span class="space"></span><div><small>Treasury</small><strong id="cash"></strong></div><div><small>Renown</small><strong id="rep"></strong></div><div><small>At rest</small><strong id="souls"></strong></div><div class="optional"><small>Guides</small><strong id="lost"></strong></div><span class="space"></span><div><small id="day"></small><strong id="clock"></strong></div><span class="row" id="speed"></span><button onclick="help()">?</button></header>
+<main><div id="scene"><canvas id="world"></canvas><div id="guide"></div><div id="camera"><button id="walls" style="font-size:12px" onclick="cycle()">Auto</button><button onclick="zoomBy(.82)">−</button><button title="Recentre" onclick="home()">⌂</button><button onclick="zoomBy(1.22)">+</button></div><div id="inspect"></div><div id="hover"></div><div id="notice"></div></div>
 <aside><nav id="tabs"></nav><section id="paper"></section><footer id="summary"></footer></aside></main><dialog id="modal"></dialog>
 <script>
 const $=id=>document.getElementById(id),C=$('world'),c=C.getContext('2d')
 const db={
- desk:['Reception',80,5,'Registrar','Records every arrival','M3 21V8l9-6 9 6v13H3M9 21V11h6v10M6 9h12'],
+ tea:['Tea room',95,9,'Host','Wakes & afternoon tea','M3 6h14v7a6 6 0 01-6 6H9a6 6 0 01-6-6ZM17 8h3a3 3 0 010 6h-3M2 22h19M8 1v2m5-2v2'],
+ music:['Music hall',165,11,'Organist','Requiems & dancing','M8 17V6l12-4v12M8 10l12-4M8 17a3 3 0 11-6 0 3 3 0 016 0M20 14a3 3 0 11-6 0 3 3 0 016 0'],
+ sky:['Observatory',340,15,'Astronomer','Celestial departure','M12 1l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z'],
+ feast:['Banquet hall',180,12,'Steward','Feasts & toasts','M5 3v6h6V3M8 3v18M18 21V3q-5 7-4 11h4'],
+ door:['Door / gate',0,0,'','Click an adjoining path','M3 21h18M6 21V8a6 6 0 0112 0v13m-4-7h1'],
+ fit:['Move furnishing',0,0,'','Select the new position','M2 12h20M12 2v20M2 12l4-4M2 12l4 4M12 2l4 4M12 2L8 6'],
+
+ desk:['Registry',80,5,'Registrar','Records every arrival','M3 21V8l9-6 9 6v13H3M9 21V11h6v10M6 9h12'],
  shop:['Coffin works',185,14,'Joiner','Avoid £62 imports','M8 2h8l4 6-4 14H8L4 8ZM6 10h12M7 15h10'],
- embalm:['Embalming hall',165,15,'Embalmer','Vaults and ship funerals','M9 2h6M10 2v7L4 19q0 3 3 3h10q3 0 3-3L14 9V2M7 14h10'],
- morgue:['Mortuary',120,10,'Mortician','Prepares every body','M8 2h8l4 6-4 14H8L4 8ZM12 6v9m-3-6h6'],
+ embalm:['Embalming hall',165,15,'Embalmer','Preservation rites','M9 2h6M10 2v7L4 19q0 3 3 3h10q3 0 3-3L14 9V2M7 14h10'],
+ morgue:['Mortuary',120,10,'Mortician','Viewing & dressing','M8 2h8l4 6-4 14H8L4 8ZM12 6v9m-3-6h6'],
  chapel:['Chapel',145,13,'Celebrant','Conducts the service','M3 22V12l9-6 9 6v10ZM12 1v6M9 3h6M9 22v-6a3 3 0 016 0v6'],
  grave:['Graveyard',45,8,'Sexton','One burial per tile','M5 21V9a7 7 0 0114 0v12M2 21h20M12 7v9m-3-6h6'],
  kiln:['Crematorium',210,15,'Keeper','Reusable furnace','M12 2Q23 12 19 18Q12 26 5 18Q2 12 8 8l1 6ZM12 15l-2 5h4Z'],
  crypt:['Catacombs',300,17,'Warden','Three vaults per tile','M2 9l10-6 10 6ZM5 10v10m14 0V10M2 21h20m-13 0v-6a3 3 0 016 0v6'],
  pyre:['Pyre court',150,12,'Fire tender','Outdoor rite','M3 21l18-4M3 17l18 4M12 2Q24 17 12 15Q4 15 8 7l2 4Z'],
- ship:['Funeral quay',255,14,'Ferryman','Lower riverbank only','M2 15h20l-5 6H7ZM12 2v13M9 4l-6 8h6Zm6 1 5 7h-5Z'],
+ ship:['Funeral quay',255,14,'Ferryman','Southern riverbank','M2 15h20l-5 6H7ZM12 2v13M9 4l-6 8h6Zm6 1 5 7h-5Z'],
  path:['Flagstones',4,0,'','Drag a connected path','M2 15l8-4 8 4-8 5Zm6-7 6-3 6 3-6 3Z'],
  lamp:['Gas lamp',25,0,'','Lights a final resting place','M12 21V3M8 21h8M5 8h14l-7-6ZM7 9h10l-2 7H9Z'],
  yew:['Yew',18,0,'','Shelter for the dead','M12 22v-5M4 17l4-6H6l6-10 6 10h-2l4 6Z'],
@@ -74,23 +104,29 @@ function area(a,b){return all.filter(i=>(X(i)-X(a))*(X(i)-X(b))<=0&&(Y(i)-Y(a))*
 const isRoom=k=>db[k]?.[2]>0
 const name=k=>db[k][0]
 function price(k,n){return db[k][1]+(isRoom(k)?(n-4)*(k==='grave'?8:14):0)}
-function room(k,a,b){let cells=area(a,b);return {k,cells,id:cells[0],staff:1,used:0,gear:false}}
+const fitting={desk:'Writing desk',tea:'Tea table',chapel:'Altar & aisle',kiln:'Furnace',pyre:'Pyre',music:'Organ',feast:'Banquet table',crypt:'Vault entrance',sky:'Telescope',morgue:'Viewing bier',embalm:'Stone slab',ship:'Boat',shop:'Workbench'}
+function room(k,a,b){
+ let cells=area(a,b)
+ return {k,cells,id:cells[0],staff:1,used:0,gear:false,manual:null,fittings:[cells[Math.floor((X(b)-X(a))/2)]]}
+}
 function fresh(){
  let tiles={}
  for(let i of all){
  let x=X(i),y=Y(i)
- if(x===9&&y>=3||[6,12].includes(y)&&x>=3&&x<=15)tiles[i]='path'
+ if(x===9&&y>=6||[7,13].includes(y)&&x>=2&&x<=16||[4,14].includes(x)&&y>7&&y<13)tiles[i]='path'
  }
- for(let [x,y,k] of [[8,17,'lamp'],[10,17,'lamp'],[4,11,'yew'],[3,11,'yew'],[8,11,'bench'],[10,11,'lamp'],[14,7,'lamp'],[15,7,'yew'],[8,5,'yew'],[8,3,'lamp'],[4,7,'lamp'],[2,4,'yew'],[1,5,'yew'],[13,3,'rose']])tiles[P(x,y)]=k
- return {cash:970,rep:50,time:0,next:26,serial:0,stock:2,imports:0,tiles,rooms:[room('desk',P(6,13),P(8,15)),room('chapel',P(10,3),P(12,5))],jobs:[],done:[],loan:0,won:false}
+ for(let [x,y,k] of [[8,17,'lamp'],[10,17,'lamp'],[8,14,'yew'],[10,14,'yew'],[8,12,'lamp'],[10,12,'bench'],[5,12,'lamp'],[13,12,'lamp'],[8,8,'lamp'],[10,8,'lamp'],[14,6,'lamp'],[4,6,'lamp'],[6,5,'yew'],[12,5,'yew'],[6,4,'rose'],[12,4,'rose'],[1,4,'yew'],[2,3,'yew'],[0,8,'yew'],[17,11,'yew'],[17,9,'yew'],[17,10,'rose'],[1,15,'yew'],[17,15,'yew'],[5,8,'bench'],[15,8,'lamp'],[13,8,'yew']])tiles[P(x,y)]=k
+ let church=room('chapel',P(7,2),P(11,5)),cemetery=room('grave',P(11,9),P(13,11))
+ church.manual=P(9,6);cemetery.used=3
+ return {cash:1050,rep:50,time:0,next:20,serial:0,stock:2,imports:0,tiles,rooms:[room('desk',P(5,9),P(7,11)),church,cemetery],jobs:[],done:[],loan:0,won:false,guides:3,returning:[],policy:15,opened:false}
 }
-const key='anttea.blackmere.2'
+const key='anttea.secondfuneral.v3'
 let g=fresh(),stored=true
 try{g=JSON.parse(localStorage.getItem(key))||g}catch{stored=false}
 let speed=0,tool='',panel='Build',selected=null,hover=-1,drag=null,t=0,timer,focusId=null
 const byId=id=>g.rooms.find(r=>r.id===id),occupant=i=>g.rooms.find(r=>r.cells.includes(i))
 const of=k=>g.rooms.filter(r=>r.k===k),onPath=i=>g.tiles[i]==='path'
-const wages=()=>g.rooms.reduce((n,r)=>n+25*r.staff+8+(r.gear?8:0),0)+(g.loan?35:0)
+const wages=()=>g.guides*16+g.rooms.reduce((n,r)=>n+25*r.staff+8+(r.gear?8:0),0)+(g.loan?35:0)
 const rested=()=>g.done.filter(j=>j.peace).length
 function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{stored=false}}
 function notify(s){$('notice').innerHTML=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').innerHTML='',4000)}
@@ -102,100 +138,130 @@ function route(a,b){
  }
  return null
 }
+let adding=false,fixture=0,mode=0,audio=null,sound=true
+function chime(hz=220){
+ if(!sound||!audio)return
+ for(let n of [1,2.02,3.05,4.2]){
+ let v=audio.createOscillator(),a=audio.createGain(),t0=audio.currentTime
+ v.frequency.value=hz*n;v.connect(a);a.connect(audio.destination)
+ a.gain.setValueAtTime(.043/n,t0);a.gain.exponentialRampToValueAtTime(.0001,t0+3/n)
+ v.start();v.stop(t0+3)
+ }}
+function enableSound(){try{audio??=new AudioContext();audio.resume()}catch{}}
 function connect(){
  for(let r of g.rooms){
- r.doors=[...new Set(r.cells.flatMap(adj))].filter(i=>onPath(i)&&route(gate,i))
+ r.edges=[...new Set(r.cells.flatMap(adj))].filter(i=>onPath(i)&&route(gate,i))
+ let mid=r.cells[Math.floor((r.cells.length-1)/2)]
+ r.edges.sort((a,b)=>dist(a,mid)-dist(b,mid)||Y(b)-Y(a))
+ r.doors=r.manual===null?r.edges.slice(0,1):r.edges.filter(i=>i===r.manual)
  }
 }
 const beside=(r,k)=>r.cells.some(i=>all.some(j=>g.tiles[j]===k&&dist(i,j)<=2))
 const capacity=r=>r.k==='grave'?r.cells.length:r.k==='crypt'?r.cells.length*3:Infinity
 const slots=r=>Math.min(4,Math.floor(r.cells.length/4))
-const booked=r=>g.jobs.filter(j=>j.room===r.id)
-const free=r=>capacity(r)-r.used-booked(r).length
+const booked=r=>g.jobs.filter(j=>j.room===r.id),free=r=>capacity(r)-r.used-booked(r).length
+const workers=r=>Math.min(r.staff,r.k==='grave'?slots(r):r.fittings.length)
+const guides=()=>g.guides-g.returning.length-g.jobs.filter(j=>j.guide).length
+// Name, life, instructions, services in order. A question mark makes a service preferred.
 const cases=[
- ['Agnes Vale','grave','lamp','Leave a light burning. I never did like the dark.'],
- ['Edmund Pike','grave','yew','No marble. Just the shadow of a yew.'],
- ['Nell Voss','kiln','rose','Black roses. He will know why.'],
- ['Basil Crow','grave','rose','Keep the roses. Lose the relatives.'],
- ['Iris Flint','pyre','lamp','Save the last match for me.'],
- ['Silas Wren','crypt','yew','Somewhere below the roots.'],
- ['Mara Skye','ship','lamp','A lantern on the shore until I disappear.'],
- ['Arthur Fell','kiln','lamp','My brother has the urn. Allegedly.'],
- ['Ada Locke','crypt','rose','Roses at the door. Bolt it afterwards.'],
- ['Gideon Reed','pyre','yew','I was promised a view of the trees.']]
+ ['Arthur McBride','Glasgow · 1934–1998','Under a tree, if you can. Then a decent cup of tea.','grave tea','yew'],
+ ['Eleanor Vale','Bath · 1812–1889','A eulogy, black roses and absolutely no crying.','chapel grave','rose'],
+ ['Nell Voss','Berlin · 1904–1973','Play the last waltz before you light the furnace.','music? kiln','lamp'],
+ ['Agnes Ash','York · 1641–1702','No sermons. Just fire and the smell of the woods.','pyre','yew'],
+ ['Robert Bell','Glasgow · 1880–1946','Let me see myself in my good suit.','morgue? chapel grave','lamp'],
+ ['Sigrid','Bergen · 872–914','A feast. A drum. Then the long crossing.','feast? music? ship','lamp'],
+ ['Alice Grey','Dublin · 1892–1968','I should like to hear the organ again.','music chapel kiln','rose'],
+ ['Seneb','Thebes · 14th century BCE','Wrap me in linen. Lay me beneath the roots.','embalm crypt','yew'],
+ ['Gary Finch','Leeds · 1976–2023','Can I be fired into the sun?','sky','lamp'],
+ ['Nora Pike','London · 1901–1995','My funeral tea was dreadful. We shall try again.','kiln tea','rose'],
+ ['Otto Stein','Vienna · 1823–1909','A silent vault, after one extremely loud supper.','feast crypt','lamp'],
+ ['Mary Kerr','Oban · 1726–1803','Give me the sea. Keep the speeches.','ship','rose'],
+ ['Ethel Dunn','Perth · 1924–2007','Tea before the service. I know how long these things take.','tea chapel pyre','lamp'],
+ ['Isobel Muir','Paisley · 1653–1721','A single song, then scatter me among the stars.','music? sky','yew'],
+ ['Cyrus Reed','Boston · 1856–1918','An open coffin. I want to see what all the fuss was about.','morgue chapel grave','rose']
+]
 function arrive(){
- let id=g.serial++,[who,k,w,quote]=cases[id%cases.length]
- if(id>=10)who=['Vera','James','Dora','Rupert','Esther','Abel','Elspeth'][id%7]+' '+who.split(' ')[1]
- g.jobs.push({id,who,k,w,quote,at:gate,step:0,room:null,walk:[],travel:0,left:0,wait:0})
+ let id=g.serial++,[who,life,quote,steps,w]=cases[id%cases.length]
+ if(id>=cases.length){who=['Elspeth','Jonah','Josephine','Moss','Gail','Alex','Gabriel'][id%7]+' '+who.split(' ').at(-1);life='Record № '+(id+1)}
+ let plan=['desk',...steps.split(' ')],k=plan.find(s=>['grave','kiln','pyre','crypt','ship','sky'].includes(s))
+ g.jobs.push({id,who,life,quote,k,plan,w,at:gate,step:0,room:null,walk:[],travel:0,left:0,wait:0,delay:0,missed:[],guide:false})
 }
-const chain=j=>['desk','morgue',...(['ship','crypt'].includes(j.k)?['embalm']:[]),'chapel',j.k],need=j=>chain(j)[j.step]
-const pay=k=>({grave:91,kiln:108,crypt:148,ship:153,pyre:105})[k]
+const need=j=>j.plan[j.step]?.replace('?',''),optional=j=>j.plan[j.step]?.endsWith('?')
+const pay=k=>({grave:103,kiln:128,crypt:185,ship:185,pyre:125,sky:215})[k]
 function choices(j){
- return of(need(j)).filter(r=>r.staff&&r.doors.length&&free(r)>0).flatMap(r=>r.doors.map(i=>{
- let walk=route(j.at,i)
- return {r,walk,score:walk.length*.42+booked(r).length*db[r.k][2]/r.staff-(j.step===chain(j).length-1&&beside(r,j.w)?18:0)}
- })).sort((a,b)=>a.score-b.score)
+ return of(need(j)).filter(r=>workers(r)&&r.doors.length&&free(r)>0).map(r=>{
+ let walk=route(j.at,r.doors[0])
+ return {r,walk,score:walk.length*.42+booked(r).length*db[r.k][2]/workers(r)-(need(j)===j.k&&beside(r,j.w)?20:0)}
+ }).sort((a,b)=>a.score-b.score)
 }
-function status(j){
+function caseStatus(j){
+ if(j.step===j.plan.length)return j.peace?'Every wish met':'Departed · '+j.missed.map(name).join(', ')+' missed'
  let r=byId(j.room),k=need(j)
- if(r)return j.walk.length?'En route to '+name(k):j.left?'In service · '+Math.ceil(j.left)+'s':'Queued at '+name(k)
+ if(r)return j.walk.length?'Walking to '+name(k):j.left?name(k)+' · '+Math.ceil(j.left)+'s':'Queued at '+name(k)
  let list=of(k)
- if(!list.length)return 'Build '+name(k)
+ if(!list.length)return 'Build '+name(k)+(optional(j)?' (optional)':'')
  if(!list.some(r=>r.doors.length))return 'Connect '+name(k)
  if(!list.some(r=>r.doors.length&&r.staff))return 'Staff '+name(k)
- return 'No vacancy · '+name(k)
+ if(!choices(j).length)return name(k)+' full'
+ return j.guide?'Ready':'Waiting for guide'
+}
+function sendBack(j){
+ if(!j.guide)return
+ j.guide=false
+ let walk=route(j.at,gate).slice(1)
+ if(walk.length)g.returning.push({walk,at:j.at,travel:0})
 }
 function finish(j,r){
  r.used++
- if(j.step===1){
- if(g.stock){g.stock--;j.imported=false}
- else {g.cash-=62;j.imported=true;g.imports++;notify('Coffin imported · −£62')}
+ if(r.k===j.k){
+ if(!beside(r,j.w))j.missed.push(j.w)
+ j.memorial=r.id;j.plot=r.cells[(r.used-1)%r.cells.length]
  }
- if(++j.step===chain(j).length){
- let peace=beside(r,j.w),late=j.wait>65,fee=pay(j.k)+Math.round((g.rep-50)*.3)+(peace?45:0)-(late?40:0)
- g.rep=Math.max(0,Math.min(100,g.rep+(peace?4:-4)-(late?4:0)))
- g.cash+=fee;g.done.unshift({...j,peace,fee});g.jobs.splice(g.jobs.indexOf(j),1)
- notify(j.who+(peace?' rests.':' remains unquiet.')+' &nbsp; +£'+fee+(late?' · late service':''))
- victory()
- }else j.room=null
+ j.step++;j.room=null
+ if(j.step<j.plan.length)return
+ let peace=!j.missed.length,late=j.wait>70,fee=pay(j.k)+Math.round((g.rep-50)*.3)+20*(j.plan.length-2-j.missed.filter(isRoom).length)+(peace?45:0)-(late?35:0)
+ g.cash+=fee;g.rep=Math.max(0,Math.min(100,g.rep+(peace?5:1)-(late?3:0)))
+ sendBack(j);g.done.unshift({...j,peace,fee,end:g.time});g.jobs.splice(g.jobs.indexOf(j),1)
+ notify(j.who+' · '+(peace?'Every wish fulfilled':'Departed')+' · +£'+fee);chime(peace?330:196)
+ if(!g.won&&rested()>=15){g.won=true;show('The fifteenth bell','Fifteen souls have left with every wish fulfilled. The gates remain open.')}
+}
+function advance(j,dt){
+ j.travel+=dt*2.4
+ if(j.travel>=1){j.at=j.walk.shift();j.travel=j.walk.length?j.travel-1:0}
 }
 function tick(dt){
  let day=Math.floor(g.time/120);g.time+=dt
- if(Math.floor(g.time/120)>day){
- g.cash-=wages();g.rep=Math.max(0,g.rep-(g.done.length-rested()))
- notify('Midnight · £'+wages()+' overheads deducted')
- }
- if(g.time>=g.next&&g.jobs.length<14){
- arrive();g.next=g.time+Math.max(8,26-g.serial*1.15)
- }
+ if(Math.floor(g.time/120)>day){g.cash-=wages();notify('Midnight · £'+wages()+' wages and upkeep');chime(110)}
+ if(g.time>=g.next&&g.jobs.length<14){arrive();g.next=g.time+Math.max(10,23-g.serial*.8)}
+ for(let j of [...g.returning]){advance(j,dt);if(!j.walk.length)g.returning.splice(g.returning.indexOf(j),1)}
  for(let r of of('shop')){
- if(!r.staff||!r.doors.length||g.stock>=8)continue
- r.work=(r.work||0)+dt*r.staff*(r.gear?1/.62:1)
+ if(!workers(r)||!r.doors.length||g.stock>=8)continue
+ r.work=(r.work||0)+dt*workers(r)*(r.gear?1/.62:1)
  if(r.work>=14){r.work-=14;g.stock++}
  }
  for(let j of [...g.jobs]){
  if(j.room===null){
  let best=choices(j)[0]
- if(best){j.room=best.r.id;j.walk=best.walk.slice(1)}
- }
+ if(!best){
+ j.delay+=dt
+ if(optional(j)&&j.delay>=g.policy){j.missed.push(need(j));j.step++;j.delay=0;continue}
+ if(j.delay>5)sendBack(j)
+ }else if(j.guide||guides()>0){
+ j.guide=true;j.room=best.r.id;j.walk=best.walk.slice(1);j.delay=0
+ }}
  let r=byId(j.room)
- if(j.walk.length){
- j.travel+=dt*2.2
- if(j.travel>=1){j.at=j.walk.shift();j.travel=j.walk.length?j.travel-1:0}
- }else if(j.left){
- j.left=Math.max(0,j.left-dt)
- if(!j.left)finish(j,r)
- }else if(r&&booked(r).filter(b=>b.left>0).length<r.staff){
- j.left=db[r.k][2]*(r.gear?.62:1)
+ if(j.walk.length)advance(j,dt)
+ else if(j.left){j.left=Math.max(0,j.left-dt);if(!j.left)finish(j,r)}
+ else if(r&&booked(r).filter(b=>b.left>0).length<workers(r)){
+ j.left=db[r.k][2]*(r.gear?.62:1);j.duration=j.left
+ if(r.k===j.k&&['grave','kiln','crypt'].includes(j.k)){
+ if(g.stock)g.stock--;else{g.cash-=62;g.imports++;notify('Coffin imported · −£62')}
+ }
  }else j.wait+=dt*(all.some(i=>g.tiles[i]==='bench'&&dist(i,j.at)<=2)?.5:1)
  }
 }
-function release(){
- for(let j of g.done)if(!j.peace&&beside(byId(j.room),j.w)){
- j.peace=true;g.rep=Math.min(100,g.rep+3);notify(j.who+' has moved on. +3 renown')
- }
-}
 connect();if(!g.serial)arrive()
+
 function shape(a,b,k){
  if(isRoom(k)){
  if(a===b){let x=X(a),y=Y(a);b=P(x+(x===18?-1:1),y+(y===18?-1:1))}
@@ -210,14 +276,21 @@ function shape(a,b,k){
 function invalid(cells,k){
  if(!cells.length)return 'Already built'
  let i=cells[0],end=cells.at(-1),r=occupant(i)
+ if(k==='door'||k==='fit'){
+ let b=byId(selected)
+ if(!b)return 'Inspect a facility first'
+ if(booked(b).length)return 'Wait until the room is empty'
+ if(k==='door')return b.edges.includes(i)?'':'Choose an adjoining flagstone'
+ return b.cells.includes(i)&&!b.fittings.includes(i)?'':'Choose a vacant room tile'
+ }
  if(k==='clear'){
  if(i===gate)return 'The gate must remain'
  if(r){
  if(booked(r).length)return 'Wait for the last client to leave'
- if(g.done.some(j=>j.room===r.id&&(!j.peace||capacity(r)<Infinity)))return 'Occupied graves and hauntings are permanent'
+ if(r.used&&capacity(r)<Infinity)return 'Occupied memorials must remain'
  }else if(!g.tiles[i])return 'Nothing to remove'
  else if(onPath(i)){
- if(g.jobs.some(j=>j.at===i||j.walk.includes(i)))return 'Path in use'
+ if([...g.jobs,...g.returning].some(j=>j.at===i||j.walk.includes(i)))return 'Path in use'
  delete g.tiles[i]
  let blocked=g.jobs.some(j=>!route(gate,j.at))||g.rooms.some(r=>booked(r).length&&!r.doors.some(d=>onPath(d)&&route(gate,d)))
  g.tiles[i]='path'
@@ -226,7 +299,7 @@ function invalid(cells,k){
  return ''
  }
  if(isRoom(k)&&(X(i)===X(end)||Y(i)===Y(end)))return 'Minimum size 2 × 2'
- if(k==='ship'&&X(end)!==18&&Y(end)!==18)return 'Build against the lower riverbank'
+ if(k==='ship'&&Y(end)!==18)return 'Build against the lower riverbank'
  if(cells.some(j=>g.tiles[j]||occupant(j)))return 'Occupied ground'
  if(g.cash<price(k,cells.length))return 'Insufficient funds'
  return ''
@@ -237,6 +310,13 @@ function build(a,b){
  if(!k){selected=occupant(b)?.id??null;focusId=null;render();return}
  let error=invalid(cells,k)
  if(error)return notify(error)
+ if(k==='door'||k==='fit'){
+ let r=byId(selected)
+ if(k==='door')r.manual=i
+ else if(adding){if(g.cash<45)return notify('Need £45');g.cash-=45;r.fittings.push(i)}
+ else r.fittings[fixture]=i
+ tool='';connect();save();render();return
+ }
  if(k==='clear'){
  let r=occupant(i)
  if(r){g.cash+=Math.floor(price(r.k,r.cells.length)/2);g.rooms.splice(g.rooms.indexOf(r),1)}
@@ -246,10 +326,7 @@ function build(a,b){
  if(isRoom(k)){g.rooms.push(room(k,i,end));selected=i;tool=''}
  else for(let j of cells)g.tiles[j]=k
  }
- connect();release();victory();save();render()
-}
-function victory(){
- if(!g.won&&rested()>=15){g.won=true;show('The fifteenth bell','Fifteen souls have found rest. The trustees will let you keep the keys. Your estate remains open.')}
+ connect();save();render()
 }
 function manage(id,act){
  let r=byId(id)
@@ -261,79 +338,108 @@ function manage(id,act){
  }
  save();render()
 }
-function aid(){if(g.cash<40&&g.loan){g.rep=Math.max(0,g.rep-20);g.cash=300;save();render()}}
+function aid(){if(g.cash<100&&g.loan){g.rep=Math.max(0,g.rep-20);g.cash=300;save();render()}}
 function loan(){
  if(!g.loan){g.cash+=450;g.loan=450}
  else if(g.cash>=450){g.cash-=450;g.loan=0}
  save();render()
 }
 function show(h,s,extra=''){
+ $('modal').className=''
  $('modal').innerHTML='<h2>'+h+'</h2><p>'+s+'</p><button onclick="$(&quot;modal&quot;).close()">Return</button>'+extra
  $('modal').showModal()
 }
-function help(){
- show('Blackmere • Estate manual','Help 15 souls rest. The clock starts paused. Click to place a 2 × 2 room or drag to make a larger one. A room opens anywhere its edge touches a path linked to the gate. Drag paths to lay bends. Right-click or Escape ends construction.<br><br>Each arrival needs Reception → Mortuary → Chapel → a final rite. Ship funerals and catacombs also need an Embalming hall after the Mortuary. The Ledger shows missing rooms. Staff work automatically. The Mortuary uses one coffin per case. Without stock, each costs £62. A connected Coffin works produces up to eight in reserve. Every four tiles support another worker up to four. Select a room to hire or equip it.<br><br>Put a requested tribute within two steps of any tile of the final facility for £45 extra. Unquiet spirits cost renown at midnight until you do. Over 65 seconds waiting costs £40 and 4 renown. Benches ease waiting within two steps.<br><br>Drag empty ground in inspect mode to pan. Wheel to zoom, Space to pause. '+(stored?'Autosaved in this browser.':'Storage unavailable.'),'<button onclick="restart()">New estate</button>')
+function intro(){
+ $('modal').className='story'
+ $('modal').innerHTML='<small>Necropolis &nbsp; ✦ &nbsp; Last Wish</small><h2>Everyone gets two funerals.</h2><p>The first is for the living.<br>They choose the flowers, the music,<br>what to remember.<br><br>The second is for the dead.<br>They choose everything.</p><button onclick="begin()">Open the gates</button>'
+ $('modal').showModal()
 }
-function restart(){show('Abandon Blackmere?','Starting again replaces this estate.','<button onclick="g=fresh();connect();arrive();home();changePanel(0);pace(0);save();$(&quot;modal&quot;).close()">Start again</button>')}
-function pace(n){speed=n;$('speed').innerHTML=[0,1,3].map(i=>'<button class="'+(speed===i?'active':'')+'" onclick="pace('+i+')">'+(i?i+'×':'Ⅱ')+'</button>').join('');refresh()}
+function buildFor(id){
+ let j=g.jobs.find(j=>j.id===id)
+ if(!j)return
+ let k=need(j)
+ if(!of(k).length||of(k).every(r=>free(r)<=0)){group=groups.findIndex(a=>a.includes(k));changePanel(0);pick(k)}
+ else{let r=of(k).find(r=>!r.doors.length||!r.staff)||of(k)[0];inspectRoom(r.id)}
+}
+function begin(){enableSound();chime(165);$('modal').close();g.opened=true;save();pace(1)}
+function help(){
+ show('The second funeral','Guides escort souls automatically. Fulfil every wish for 15 souls. Check the Ledger for their routes. A star marks a preferred stop. Staff sets the wait before skipping unavailable preferred stops.<br><br>Build beside a gate-connected path. Click for 2 × 2 or drag for larger. Gold thresholds mark doors. Inspect an idle room to move its door or furnishing. Extra workstations and workers together increase capacity.<br><br>Place a requested tribute within two steps of the final rite before it ends. Perfect farewells earn £45 extra. Waiting over 70 seconds costs £35. Benches within two steps halve waiting distress. The Treasury pays wages every two minutes.<br><br>Esc cancels · Space pauses · V changes walls · wheel zooms · drag to pan. '+(stored?'Local autosave enabled.':'Local storage unavailable.'),btn(sound?'Mute bells':'Enable bells','sound=!sound;enableSound();help()')+btn('New estate','restart()'))
+}
+function restart(){show('Abandon Blackmere?','Starting again replaces this estate.','<button onclick="g=fresh();g.opened=true;connect();arrive();home();changePanel(0);pace(0);save();$(&quot;modal&quot;).close()">Start again</button>')}
+function pace(n){if(n)enableSound();speed=n;$('speed').innerHTML=[0,1,3].map(i=>'<button class="'+(speed===i?'active':'')+'" onclick="pace('+i+')">'+(i?i+'×':'Ⅱ')+'</button>').join('');refresh()}
 function cancel(){tool='';selected=focusId=null;drag=null;hover=-1;$('hover').innerHTML=''}
 function changePanel(i){panel=['Build','Ledger','Staff'][i];cancel();$('paper').scrollTop=0;render()}
 function pick(k){let prev=tool;cancel();tool=prev===k?'':k;render()}
 function inspectRoom(id){cancel();selected=id;render()}
-function inspectJob(id){cancel();focusId=id;let j=g.jobs.find(j=>j.id===id)||g.done.find(j=>j.id===id);selected=j.room;render()}
+function inspectJob(id){cancel();focusId=id;let j=g.jobs.find(j=>j.id===id)||g.done.find(j=>j.id===id);selected=j.room??j.memorial??null;render()}
 function priority(id){let i=g.jobs.findIndex(j=>j.id===id);if(i>=0)g.jobs.unshift(g.jobs.splice(i,1)[0]);render()}
 function btn(label,click,dis=false){return '<button '+(dis?'disabled':'')+' onclick="'+click+'">'+label+'</button>'}
+function cycle(){mode=(mode+1)%4;$('walls').innerText=['Auto','Roofs','Cutaway','Plan'][mode]}
+function furnish(k,n=0,add=false){fixture=n;adding=add;tool=k;focusId=null;render()}
+function hireGuide(){if(g.cash>=55){g.cash-=55;g.guides++;save();render()}}
+function setPolicy(n){g.policy=n;save();render()}
 function roomNote(r){
- if(r.k==='shop'&&r.staff&&r.doors.length)return g.stock>=8?'Store full':Math.floor((r.work||0)/14*100)+'% complete · '+g.stock+' in store'
- 
- return !r.doors.length?'No path to gate':!r.staff?'No staff':free(r)<=0?'Full':booked(r).filter(j=>j.left).length+' working · '+booked(r).filter(j=>!j.left).length+' inbound / queued'
+ if(!r.doors.length)return 'Needs a connected door'
+ if(!r.staff)return 'Unstaffed'
+ if(r.k==='shop')return g.stock>=8?'Store full':Math.floor((r.work||0)/14*100)+'% · '+g.stock+' stored'
+ if(free(r)<=0)return 'Full'
+ return booked(r).filter(j=>j.left).length+' working · '+booked(r).filter(j=>!j.left).length+' on the way or waiting'
 }
-function jumpTo(i){let p=$('paper'),el=$('cat'+['path','lamp','kiln'][i]);p.scrollTop+=el.getBoundingClientRect().top-p.getBoundingClientRect().top-44}
-function catalog(k){let d=db[k];return `<button id="cat${k}" class="entry ${tool===k?'active':''}" onclick="pick('${k}')">${icon(k)}<span>${d[0]}<em>${d[4]}</em></span><strong>${d[1]?'£'+d[1]:''}</strong></button>`}
+let group=0
+const groups=[['tea','chapel','music','feast','morgue','embalm','desk','shop'],['grave','kiln','pyre','ship','crypt','sky'],['path','lamp','yew','rose','bench','fence','clear']]
+function switchGroup(i){cancel();group=i;render();$('paper').scrollTop=0}
+function catalog(k){
+ let d=db[k]
+ return `<button class="entry ${tool===k?'active':''}" onclick="pick('${k}')">${icon(k)}<span>${d[0]}<em>${d[4]}</em></span><strong>${d[1]?'£'+d[1]:''}</strong></button>`
+}
 function render(){
- $('paper').dataset.content=''
  $('tabs').innerHTML=['Build','Ledger','Staff'].map((s,i)=>'<button class="'+(panel===s?'active':'')+'" onclick="changePanel('+i+')">'+s+'</button>').join('')
- if(panel==='Build')$('paper').innerHTML='<div class="row jump"><button onclick="jumpTo(0)">Paths</button><button onclick="jumpTo(1)">Décor</button><button onclick="jumpTo(2)">Rites</button></div><small>Rooms & grounds</small>'+['morgue','grave','desk','chapel','shop'].map(catalog).join('')+'<small>Estate works</small>'+['path','clear','lamp','yew','rose','bench','fence'].map(catalog).join('')+'<small>Specialist rites</small>'+['kiln','embalm','crypt','pyre','ship'].map(catalog).join('')
- C.style.cursor=tool?'crosshair':'grab'
- refresh()
+ $('paper').dataset.content=''
+ if(panel==='Build')$('paper').innerHTML='<div class="row jump">'+['Rooms','Rites','Grounds'].map((s,i)=>'<button class="'+(i===group?'active':'')+'" onclick="switchGroup('+i+')">'+s+'</button>').join('')+'</div><small>'+['Buildings & services','Final rites','Paths & accessories'][group]+'</small>'+groups[group].map(catalog).join('')+'<hr><p>Inspect a room to place doors, arrange furniture and hire staff.</p>'
+ C.style.cursor=tool?'crosshair':'grab';refresh()
 }
+function update(el,v){if(el.dataset.content!==v){el.innerHTML=v;el.dataset.content=v}}
 function refresh(){
- $('cash').innerText='£'+g.cash;$('rep').innerText=g.rep;$('souls').innerText=rested()+(g.won?'':' / 15');$('lost').innerText=g.done.length-rested()
+ $('cash').innerText='£'+g.cash;$('rep').innerText=g.rep;$('souls').innerText=rested()+(g.won?'':' / 15');$('lost').innerText=guides()+' / '+g.guides
  $('day').innerText='Day '+(1+Math.floor(g.time/120));$('clock').innerText=new Date(Math.floor(g.time%120*720)*1000).toISOString().slice(11,16)
- $('summary').innerHTML='<span class="'+(g.stock?'':'bad')+'">'+g.stock+'/8 coffins</span><span>£'+wages()+' / day</span><span>'+(speed?'Open':'Paused')+'</span>'
- let guide='',missing=['desk','morgue','chapel','grave'].find(k=>!of(k).length),offline=g.rooms.find(r=>!r.doors.length||!r.staff)
- let blocked=g.jobs.find(j=>j.room===null&&!choices(j).length)
- if(g.cash<0)guide='In debt · check Staff for finance'
- else if(missing)guide='Build a '+name(missing).toLowerCase()+' beside the road'
- else if(offline)guide=name(offline.k)+' · '+roomNote(offline)
- else if(!speed)guide='Estate paused · press 1× to open the gates'
- else if(blocked)guide=status(blocked)+' for '+blocked.who
- else if(!g.stock&&!of('shop').length)guide='Coffins cost £62 each · build a Coffin works'
- else guide=g.done.length>rested()?'Unquiet dead · check the Ledger':'Blackmere Cemetery · '+g.jobs.length+' active funerals'
- $('guide').innerHTML='<b>✦</b>'+guide
+ $('summary').innerHTML='<span>'+g.stock+'/8 coffins</span><span>£'+wages()+' / day</span><span>'+(speed?g.jobs.length+' souls':'Paused')+'</span>'
+ let blocked=g.jobs.find(j=>j.room===null&&!choices(j).length),offline=g.rooms.find(r=>!r.doors.length||!r.staff)
+ let msg=!speed?'Paused · press 1× to resume':g.cash<0?'In debt · open Staff for finance':offline?name(offline.k)+' · '+roomNote(offline):blocked?caseStatus(blocked)+' for '+blocked.who:!of('tea').length&&g.jobs.some(j=>j.id===0)?'Build a Tea room on the gold outline for Arthur':'Blackmere · '+g.done.length+' departed · '+rested()+' perfect'
+ $('guide').innerHTML='<b>✦</b>'+msg
  if(panel==='Ledger'){
- let list='<small>Next commissions</small><p>'+[0,1,2].map(n=>name(cases[(g.serial+n)%10][1])).join(' · ')+'</p><small>On the grounds · '+g.jobs.length+'</small>'
- for(let j of [...g.jobs,...g.done.filter(j=>!j.peace),...g.done.filter(j=>j.peace).slice(0,15)]){
- let msg=j.step===chain(j).length?(j.peace?'At rest · £'+j.fee:'Haunting · add '+name(j.w)):status(j)+' · '+Math.floor(j.wait)+'s'
- list+=`<button class="entry ${j.id===focusId?'active':''}" onclick="inspectJob(${j.id})">${icon(j.k)}<span>${j.who}<em>${name(j.k)} · ${name(j.w)}</em><em class="${j.peace?'good':j.step===chain(j).length||j.wait>50?'bad':'gold'}">${msg}</em></span></button>`
+ let s='<small>Next at the gate</small><p>'+[0,1,2].map(n=>{let a=cases[(g.serial+n)%cases.length];return a[3].split(' ').map(k=>name(k.replace('?',''))).join(' → ')}).join('<br>')+'</p>'
+ for(let [title,list] of [['Present',g.jobs],['Departed',g.done]]){
+ s+='<small>'+title+' · '+list.length+'</small>'
+ for(let j of list)s+=`<button class="entry ${j.id===focusId?'active':''}" onclick="inspectJob(${j.id})">${icon(j.k)}<span>${j.who}<em>${name(j.k)} · ${name(j.w)}</em><em class="${j.peace?'good':j.wait>50?'bad':'gold'}">${caseStatus(j)}</em></span></button>`
  }
- if($('paper').dataset.content!==list){$('paper').innerHTML=list;$('paper').dataset.content=list}
+ update($('paper'),s)
  }
  if(panel==='Staff'){
- let staffList='<small>Payroll & overheads</small><h2>£'+wages()+' per day</h2><p>£25 per worker · £8 per facility<br>£8 per equipment upgrade</p><hr><h3>Coffins · '+g.stock+' / 8</h3><p>'+g.imports+' imported · £62 each<br>One joiner makes a coffin in 14s.</p><hr>'+btn(g.loan?'Repay £450':'Borrow £450','loan()',g.loan&&g.cash<450)+(g.cash<40&&g.loan?btn('Trustee rescue · −20 renown','aid()'):'')+'<p>Interest £35 per day · renown adjusts fees by up to £15</p><hr>'+g.rooms.map(r=>`<button class="entry ${r.id===selected?'active':''}" onclick="inspectRoom(${r.id})">${icon(r.k)}<span>${name(r.k)}<em>${roomNote(r)}</em></span>${r.staff}/${slots(r)}</button>`).join('')
- if($('paper').dataset.content!==staffList){$('paper').innerHTML=staffList;$('paper').dataset.content=staffList}
+ let s='<small>Lantern bearers</small><h3>'+guides()+' available of '+g.guides+'</h3><p>'+g.returning.length+' returning · £16 per guide per day</p>'+btn('Hire guide £55','hireGuide()',g.cash<55)+'<small>Wait for preferred stops</small><div class="row">'+[0,15,45].map(n=>'<button class="'+(g.policy===n?'active':'')+'" onclick="setPolicy('+n+')">'+n+'s</button>').join('')+'</div><small>Wages and upkeep · £'+wages()+' / day</small><p>£25 per worker · £8 per room<br>£8 per equipment upgrade</p>'+btn(g.loan?'Repay £450':'Borrow £450','loan()',g.loan&&g.cash<450)+(g.cash<100&&g.loan?btn('Trustee rescue · −20 renown','aid()'):'')+'<p>Interest £35 per day</p><small>Coffins · '+g.stock+' / 8</small><p>Burial, cremation and catacombs use one coffin. '+g.imports+' imported at £62 each.</p><small>Facilities</small>'+g.rooms.map(r=>`<button class="entry" onclick="inspectRoom(${r.id})">${icon(r.k)}<span>${name(r.k)}<em>${roomNote(r)}</em></span>${r.staff}/${slots(r)}</button>`).join('')
+ update($('paper'),s)
  }
  let r=byId(selected),j=[...g.jobs,...g.done].find(j=>j.id===focusId),html=''
- if(tool)html='<h3>'+name(tool)+' <span class="gold">'+(tool==='clear'?'':'£'+db[tool][1]+(isRoom(tool)?' + extension':''))+'</span></h3><p>'+(isRoom(tool)?'Click for 2 × 2 or drag larger. One worker included. Connect any edge to the gate by path.':db[tool][4]+'. '+(tool==='path'||tool==='fence'?'Drag across the grounds.':'Click a tile.'))+' Right-click to finish.</p>'
- else if(j)html='<h3>'+j.who+' · '+name(j.k)+' + '+name(j.w)+'</h3><p>“'+j.quote+'”</p><div class="row">'+(j.step<chain(j).length?chain(j).map((k,i)=>'<span class="'+(i===j.step?'gold':'muted')+'">'+(i<j.step?'✓ ':'')+name(k)+'</span>').join(' › ')+btn('Prioritise','priority('+j.id+')'):j.peace?'At rest':'Place '+name(j.w)+' within two steps of the marked facility.')+'</div>'
- else if(r)html='<h3>'+name(r.k)+' · '+roomNote(r)+'</h3><div class="row"><span>'+db[r.k][3]+' '+r.staff+'/'+slots(r)+(capacity(r)<Infinity?' · '+free(r)+' plots free':'')+' · '+(r.gear?(db[r.k][2]*.62).toFixed(1):db[r.k][2])+'s</span>'+btn('Hire £35',"manage("+r.id+",'hire')",r.staff>=slots(r)||g.cash<35)+btn('Dismiss',"manage("+r.id+",'fire')",!r.staff)+btn(r.gear?'Equipped':'Equip £95',"manage("+r.id+",'gear')",r.gear||g.cash<95)+'</div><p>One worker per four tiles. Equipment cuts service time by 38%.</p>'
- else{
- let first=g.jobs.find(j=>j.room===null)||g.jobs[0]
- html='<h3>'+(first?first.who+' &nbsp;·&nbsp; <span class="gold">'+name(first.k)+' + '+name(first.w)+'</span>':'Awaiting the next hearse')+'</h3><p>'+(first?'“'+first.quote+'” &nbsp; ':'')+'Review the Ledger for requests. Select a room to manage it.</p>'
+ if(tool){
+ let info=tool==='door'?'Click a highlighted path tile beside this facility.':tool==='fit'?'Click a vacant tile inside the room.':isRoom(tool)?'Click for 2 × 2 or drag larger. Place beside a connected path. One worker included.':db[tool][4]+'. Right-click to finish.'
+ html='<h3>'+(tool==='fit'?fitting[r.k]:name(tool))+'</h3><p>'+info+'</p>'
+ }else if(r&&!j){
+ let busy=booked(r).length
+ html='<h3>'+name(r.k)+' · '+roomNote(r)+'</h3><p>'+db[r.k][3]+' '+r.staff+'/'+slots(r)+' · '+workers(r)+' active station(s) · '+(db[r.k][2]*(r.gear?.62:1)).toFixed(1)+'s'+(capacity(r)<Infinity?' · '+free(r)+' available plots':'')+'</p><div class="row">'+btn('Door',"furnish('door')",busy)
+ if(fitting[r.k]){
+ html+=r.fittings.map((a,i)=>btn('Move '+fitting[r.k]+(r.fittings.length>1?' '+(i+1):''),"furnish('fit',"+i+")",busy)).join('')
+ if(slots(r)>r.fittings.length)html+=btn('+ Station £45',"furnish('fit',0,true)",busy||g.cash<45)
  }
- let out='<div class="row"><div class="space">'+html+'</div>'+((tool||j||r)?btn('×','cancel();render()'):'')+'</div>'
- if($('inspect').innerHTML!==out)$('inspect').innerHTML=out
+ html+=btn('Hire £35',"manage("+r.id+",'hire')",r.staff>=slots(r)||r.k!=='grave'&&r.staff>=r.fittings.length||g.cash<35)+btn('Dismiss',"manage("+r.id+",'fire')",!r.staff)+btn(r.gear?'Upgraded':'Faster £95',"manage("+r.id+",'gear')",r.gear||g.cash<95)+'</div>'
+ }else{
+ let q=j||blocked||g.jobs[0]
+ if(q){
+ html='<h3>'+q.who+' <em> &nbsp; '+q.life+'</em></h3><p>“'+q.quote+'”</p><div class="row"><span>'+q.plan.map((k,i)=>'<span class="'+(q.missed.includes(k.replace('?',''))?'bad':i===q.step?'gold':'muted')+'">'+name(k.replace('?',''))+(k.endsWith('?')?' ★':'')+'</span>').join(' → ')+' &nbsp;·&nbsp; '+name(q.w)+'</span>'+(j&&j.step<j.plan.length?btn('Prioritise','priority('+j.id+')'):'')+'</div>'
+ if(q===blocked)html+=btn(caseStatus(q),'buildFor('+q.id+')');if(j)html+='<p>'+caseStatus(j)+(j.fee?' · £'+j.fee:' · ★ preferred stop')+'</p>'
+ }else html='<h3>Waiting for the next soul</h3>'
+ }
+ update($('inspect'),'<div class="row"><div class="space">'+html+'</div>'+((tool||j||r)?btn('×','cancel();render()'):'')+'</div>')
 }
+
 function poly(f,...a){c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
@@ -351,57 +457,11 @@ function glow(x,y,r){
 }
 const rnd=n=>Math.abs(Math.sin(n*12.9898+87)*43758.5453)%1
 const stone=['#9c9986','#565d5e','#343b42'],dark=['#56565b','#303440','#1d232b'],black='#11171e',brass='#c89659'
-const pt=i=>[(X(i)-Y(i))*29,(X(i)+Y(i)-18)*14.5]
-let W,H,S,ox,oy,zoom=1,dx=0,dy=0
-function view(){
- let phone=innerWidth<=800
- S=Math.max(.25,Math.min((W-16)/1110,(H-(phone?88:138))/610))*zoom
- ox=W/2+dx;oy=H/2-18+dy
-}
-function resize(){W=C.clientWidth;H=C.clientHeight;let d=Math.min(2,devicePixelRatio);C.width=W*d;C.height=H*d;view()}
-function home(){zoom=1;dx=dy=0;view()}
-function zoomBy(n){zoom=Math.max(.65,Math.min(4.5,zoom*n));view()}
-function pillar(h){
- box(0,6,5,dark);box(-4,4,h,stone);box(-h,6,5,stone)
- poly('#262a30',-6,-h-5,0,-h-25,6,-h-5,0,-h-2)
- line(-5,-h-5,0,-h-25,1,'#9c9278')
-}
-function lancet(x,y,w,h,lit){
- let f=lit?'#eab368':'#485463'
- poly('#0f161d',x-w,y,x-w,y-h,x,y-h-w*1.6,x+w,y-h,x+w,y)
- poly(f,x-w+2,y-2,x-w+2,y-h,x,y-h-w,x+w-2,y-h,x+w-2,y-2)
- line(x,y,x,y-h-w,1.6,black);line(x-w,y-h+2,x+w,y-h+2,1.5,black)
- if(lit)glow(x,y-h/2,18)
-}
-function wall(side,h,lit,i){
- c.save();c.transform(side,.5,0,1,0,-14.5)
- rect(-.4,-h,30,h,side>0?'#47494b':'#626562')
- for(let n=1;n<h/7;n++){
- line(0,-7*n,29,-7*n,.7,'#242b3277');line(n%2?8:20,-7*n,n%2?8:20,7-7*n,1,'#272a3077')
- }
- rect(0,-h,29,3,'#aaa18d');rect(0,-h+3,29,2,black);rect(0,-4,29,4,'#292d34')
- if(h>15)lancet(14,-8,7,h-25,lit)
- c.restore()
- if(h>15)at(side*28,0,()=>pillar(h))
-}
-function rail(side,h=16){
- c.save();c.transform(side,.5,0,1,0,-14.5)
- for(let x=0;x<=29;x+=5){rect(x,-h,1.6,h,black);poly(black,x-1,-h+1,x+1,-h-5,x+3,-h+1)}
- rect(0,-h+3,30,2,black);rect(0,-4,30,2,black);c.restore()
-}
 function lamp(){
  box(0,5,4,dark);rect(-1.5,-31,3,30,black);rect(-5,-41,10,12,black);rect(-3,-40,6,9,'#ffdb8f')
  poly(black,-7,-41,0,-49,7,-41);rect(-.6,-52,1.5,21,black)
  glow(0,-36,30+2*Math.sin(t*3));oval(0,0,18,8,'#ffc05522')
 }
-function yew(h){
- rect(-2,-14,4,16,black)
- for(let j=0;j<4;j++){
- let w=(.21-j*.025)*h,b=-3-j*h*.18
- poly('#101f23',-w,b,0,b-h*.55,w,b,3,b+4)
- poly('#243a37',-w,b,0,b-h*.55,-1,b+4)
- poly('#42554a',-w,b,0,b-h*.55,-w*.65,b)
- }}
 function thorn(h,seed){
  function limb(x,y,l,a,n){
  let u=x+l*Math.sin(a),v=y-l*Math.cos(a)
@@ -410,163 +470,293 @@ function thorn(h,seed){
  }
  limb(0,0,h*.39,rnd(seed)*.5-.25,5)
 }
-function marker(i){
- box(0,10,4,dark)
- if(i%3){rect(-3,-25,6,23,'#797973');rect(-1,-25,4,23,'#4d5357');rect(-9,-20,18,4,'#767978')}
- else{box(-3,8,14,stone);rect(-1,-17,2,11,black);rect(-4,-14,8,2,black)}
+const pt=i=>[(X(i)-9)*50,(Y(i)-9)*29]
+let W,H,S,ox,oy,zoom=1,dx=0,dy=0
+function view(){
+ S=Math.max(.23,Math.min(W/1020,(H-(innerWidth<800?108:144))/600))*zoom
+ ox=W/2+dx;oy=H/2-9+dy
 }
-function figure(x,y,s=1,staff=false){
- at(x,y,()=>{
- oval(0,0,6,2.5,'#0c121590');rect(-3,-6,2,6,black);rect(1,-6,2,6,black)
- poly(staff?'#634240':'#12151e',-5,-3,-3,-14,3,-14,6,-3)
- rect(-2,-14,1.6,7,staff?'#e8c484':'#787c83');oval(0,-16,3.4,4,'#b39e84')
- rect(-5,-20,10,2,black);rect(-3,-24,6,5,black)
- },s)
-}
-function furnishing(r,i,n){
- let k=r.k
- if(k==='grave'){if(n<r.used)marker(i);else{tile(0,17,'#393431');tile(-1,12,'#52473d')}return}
- if(k==='ship'){if(n===1){poly('#251f22',-35,-16,-18,1,18,1,35,-16,0,-10);rect(-1,-54,2,45,black);poly('#813f36',-17,-48,14,-48,19,-19,-12,-19);line(0,-47,0,-22,2,brass)}return}
- if(k==='pyre'){if(n%4===0){for(let j=0;j<5;j++)box(-4*j,19-j,3,wood)
- if(booked(r).some(j=>j.left)){for(let m=-2;m<=2;m++)poly('#e6853e',m*5-6,-17,m*5,-38+Math.sin(t*7+m)*9,m*5+6,-17);glow(0,-29,32)}}return}
- if(k==='chapel'&&n===0){box(0,15,15,stone);rect(-1.5,-47,3,36,brass);rect(-10,-39,20,3,brass);glow(0,-37,23)}
- else if(k==='crypt'){if(n<Math.ceil(r.used/3))box(0,16,14,stone);else if(n===0)marker(0)}
- else if(k==='kiln'&&n%4===0){box(0,20,32,dark);box(-32,21,4,stone);lancet(0,6,9,13,true);box(-35,7,37,dark)}
- else if((n%4===0&&n<slots(r)*4)||k==='chapel'&&n%2===0){
- box(0,15,9,['morgue','embalm'].includes(k)?stone:wood)
- if(k==='embalm'){for(let m=-1;m<=1;m++){rect(7*m,-20,4,11,'#384d45');rect(7*m+1,-23,2,3,brass)}}
- if(k==='morgue'){oval(0,-10,13,5,'#c4c1ae');line(-8,-9,2,-13,1,'#757472')}
- if(k==='shop'){poly('#492f22',-13,-10,-5,-17,11,-14,14,-9,8,-5,-8,-6);line(-8,-11,8,-10,1.5,brass)}
- if(k==='desk'){rect(-6,-12,8,5,'#e4d3ae');rect(8,-22,2,11,'#e9b975');glow(9,-22,15)}
- }
- if(r.gear&&n===1){box(0,12,19,wood);rect(-2,-15,3,10,brass)}
-}
-const order=all.slice().sort((i,j)=>pt(i)[1]-pt(j)[1])
-function terrain(i,r){
- let k=g.tiles[i],x=X(i),y=Y(i),outdoor=!r||['grave','pyre','ship'].includes(r.k)
- if(x===18||y===18)box(19,29.4,19,dark)
- tile(0,29.6,['#3b4a41','#414e45','#404b41','#3e4b43'][i%4])
- if(k==='path'||!outdoor||r?.k==='ship'){
- tile(0,29.4,k==='path'?'#4c4b45':'#393c3b')
- for(let a of [-1,1])for(let b of [-1,1])at((a-b)*7.25,(a+b)*3.625,()=>tile(0,13.9,k==='path'?['#857e6e','#968c78','#736f65'][Math.floor(rnd(i+a+b)*3)]:r.k==='ship'?'#624839':(a===b?'#858179':'#616461')))
- }else{
- for(let j=0;j<8;j++){
- let a=(rnd(i*23+j)-.5)*25,b=(rnd(i*17+j)-.5)*25
- line(a-b,(a+b)/2,a-b+1,(a+b)/2-2,1.3,j%2?'#273931':'#68715a')
- }}
- if(r&&r.id===selected)tile(0,29,'#ffbf4836')
- if(tool&&onPath(i))tile(0,29,route(gate,i)?'#73c69c44':'#d3484e66')
- if((tool==='lamp'||tool==='rose'||tool==='yew'||tool==='bench')&&hover>=0&&dist(i,hover)<=2)tile(0,29,'#f6d18b38')
-}
-function structures(i,r){
- let x=X(i),y=Y(i),k=g.tiles[i]
- if(x===0||y===0){
- for(let s of [1,-1])if(s===1?y===0:x===0){rail(s,23);if(i%3===0)pillar(24)}
- }
- if(r){
- let a=r.cells[0],b=r.cells.at(-1),outside=['grave','pyre','ship'].includes(r.k),h=r.k==='chapel'?65:42
- if(r.k!=='ship'){
- for(let s of [1,-1])if(s===1?y===Y(a):x===X(a)){
- if(outside)rail(s);else wall(s,h,!!r.staff&&!!r.doors.length,i)
- }
- if(i===a&&!outside){
- if(r.k==='chapel'){
- box(-h,13,32,dark);lancet(0,-h+2,5,16,true)
- poly('#151b24',-15,-h-32,0,-h-89,15,-h-32,0,-h-25)
- poly('#343944',-15,-h-32,0,-h-89,0,-h-25)
- rect(-1,-h-103,2,19,black);rect(-6,-h-97,12,2,black)
- }else pillar(h+8)
- }
- if(y===Y(b)&&!onPath(i+N))at(0,29,()=>wall(-1,8,false,i))
- if(x===X(b)&&!onPath(i+1))at(0,29,()=>wall(1,8,false,i))
- }
- let n=r.cells.indexOf(i)
- furnishing(r,i,n)
- if(n%4===1&&n/4<r.staff&&r.doors.length){
- let busy=r.k==='shop'&&g.stock<8||booked(r).filter(j=>j.left).length>Math.floor(n/4)
- figure(6+(busy?Math.sin(t*3)*5:0),5+Math.sin(t*2+i)*1.5,1,true)
- }
- }
- if(i===gate){for(let s of [-1,1])at(s*23,0,()=>pillar(43));poly(black,-24,-42,0,-64,24,-42,0,-58);glow(0,-54,18)}
- if(k==='lamp')lamp()
- if(k==='bench'){box(0,14,7,wood);rect(-13,-15,25,6,'#573c32')}
- if(k==='rose'){for(let j=0;j<12;j++){let a=Math.sin(j*2)*12,b=Math.cos(j*2)*5;oval(a,b,6,4,'#202d27');oval(a,b-5,3,2,'#933d49')}}
- if(k==='yew')yew(58)
- if(k==='fence'){rail(1);if(g.tiles[i+N]==='fence'||g.tiles[i-N]==='fence')rail(-1)}
-}
-function procession(j){
- let [x,y]=pt(j.at),[a,b]=pt(j.walk[0]??j.at)
- if(j.left){let r=byId(j.room),station=booked(r).filter(b=>b.left).indexOf(j);[x,y]=pt(r.cells[station*4]);y+=7}
- else if(!j.walk.length){x+=Math.sin(j.id*7)*12;y+=Math.cos(j.id*7)*6}
- else{x+=(a-x)*j.travel;y+=(b-y)*j.travel}
- at(x,y,()=>{
- if(j.step===chain(j).length-1&&j.walk.length){
- let dir=Math.sign(a-pt(j.at)[0]),v=Math.sign(b-pt(j.at)[1])
- for(let n=1;n<=3;n++)figure(-dir*n*9,-v*n*4.5,.82)
- }
- box(-4,10,6,['#916545','#633f31','#35282a']);line(-4,-10,4,-10,1.6,brass)
- figure(9,2,.86)
- if(j.id===focusId){poly(gold,-6,-39,6,-39,0,-30)}
- })
-}
-function label(x,y,s,f){
- c.font='600 12px Georgia';let w=c.measureText(s).width+16
- rect(x-w/2-1,y-14,w+2,22,'#746449');rect(x-w/2,y-13,w,20,'#10181df5');c.textAlign='center';c.fillStyle=f;c.fillText(s,x,y+1)
-}
-function scenery(){
- let bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#444d50');bg.addColorStop(.44,'#283b41');bg.addColorStop(1,'#111c26')
- c.fillStyle=bg;c.fillRect(0,0,W,H)
- for(let i=0;i<280;i++)oval(rnd(i)*W+Math.sin(i+t*.4)*12,rnd(i+211)*H,3+rnd(i+35)*26,.8,'#91a8a51f')
- c.save();c.translate(ox,oy);c.scale(S,S)
- for(let n=0;n<3;n++)for(let j=-2;j<26;j++)for(let s of [-1,1]){
- let a=n*19+j+29*s
- at((j-n*2)*29*s,(-18+j-n*3)*14.5-72,()=>{if(j%4===0)thorn(84+rnd(a)*62,a);else yew(68+rnd(a)*77)})
- }
- let fog=c.createLinearGradient(0,-420,0,-100)
- fog.addColorStop(0,'#89909545');fog.addColorStop(1,'#64797d00')
- rect(-1100,-700,2200,650,fog)
- tile(22,564,'#243036');tile(18,558,'#515f62')
- let plan=tool&&hover>=0&&(drag?.a??0)>=0?shape(drag?.a??hover,hover,tool):[],err=plan.length?invalid(plan,tool):''
- let cells=new Map()
- for(let r of g.rooms)for(let i of r.cells)cells.set(i,r)
- let hints=of('morgue').length?of('grave').length?[]:area(P(10,8),P(12,10)):area(P(5,7),P(7,9))
- for(let i of order)at(...pt(i),()=>{
- terrain(i,cells.get(i))
- if(hints.includes(i)&&!cells.get(i)&&!g.tiles[i]&&(!tool||tool===(!of('morgue').length?'morgue':'grave'))){tile(0,28,'#dbbb7666');tile(0,25,'#414e43')}
- })
- for(let i of order)at(...pt(i),()=>structures(i,cells.get(i)))
- for(let j of g.jobs)procession(j)
- for(let j of g.done)if(!j.peace){
- let [x,y]=pt(j.room);x+=Math.sin(j.id+t*.45)*20;y+=Math.cos(j.id+t)*5
- oval(x,y-22,6,13,'#aedcd78c');poly('#a9d6cc88',x-6,y-24,x+6,y-24,x+9,y,x-3,y-7)
- }
- for(let i of plan)at(...pt(i),()=>{tile(0,29,err||tool==='clear'?'#f16362bb':'#8bcba5cc');tile(0,26,'#20373366')})
- if(!tool&&hover>=0)at(...pt(hover),()=>tile(0,29,'#ffe4a64d'))
- c.restore()
- let vignette=c.createRadialGradient(W/2,H/2,H*.22,W/2,H/2,Math.max(W,H)*.65)
- vignette.addColorStop(0,'#08112000');vignette.addColorStop(1,'#060c18ad')
- c.fillStyle=vignette;c.fillRect(0,0,W,H)
- for(let i=0;i<12;i++){
- let x=(rnd(i+63)*(W+500)+t*(4+i%3))%(W+500)-250
- at(x,H*rnd(i+85),()=>{c.scale(1,.19);let a=c.createRadialGradient(0,0,0,0,0,210);a.addColorStop(0,'#b5c4c71a');a.addColorStop(1,'#82939b00');oval(0,0,210,210,a)})
- }
- for(let i=0;i<160;i++){let x=(rnd(i)*W+t*63)%W,y=(rnd(i+5)*H+t*250)%H;line(x,y,x+2,y+8,.7,'#c4d6de38')}
- for(let r of g.rooms){
- let [x,y]=pt(r.cells.at(-1)),[a,b]=pt(r.cells[0]),count=booked(r).length,problem=!r.staff||!r.doors.length||free(r)<=0
- if(tool&&hover>=0&&dist(hover,r.cells.at(-1))<3)continue
- if(S<.5&&!problem&&r.id!==selected)continue
- let s=name(r.k)+(problem?(free(r)<=0?' · full':' !'):r.k==='shop'?' · '+g.stock+'/8':count?' · '+count+' in':'')
- label(ox+(x+a)*S/2,oy+(y+20)*S,s,problem?'#ff987c':r.id===selected?'#ffdf8e':'#dfd1b8')
- }
- if(hover>=0&&tool){
- let i=plan[0],j=plan.at(-1),tip=err||(tool==='clear'?'Remove':(isRoom(tool)?(X(j)-X(i)+1)+' × '+(Y(j)-Y(i)+1)+' · ':'')+'£'+price(tool,plan.length))
- $('hover').innerText=tip;$('hover').style.left=Math.max(0,Math.min(W-185,ox+pt(hover)[0]*S+18))+'px';$('hover').style.top=Math.max(5,oy+pt(hover)[1]*S-35)+'px'
- }else $('hover').innerText=''
-}
+function resize(){W=C.clientWidth;H=C.clientHeight;let d=Math.min(2,devicePixelRatio);C.width=W*d;C.height=H*d;view()}
+function home(){zoom=1;dx=dy=0;view()}
+function zoomBy(n){zoom=Math.max(.7,Math.min(4,zoom*n));view()}
 function hit(e){
- let a=(e.offsetX-ox)/(58*S),b=(e.offsetY-oy)/(29*S)+9,x=Math.round(b+a),y=Math.round(b-a)
+ let x=Math.round((e.offsetX-ox)/S/50+9),y=Math.round((e.offsetY-oy)/S/29+9)
  return x<0||x>=N||y<0||y>=N?-1:P(x,y)
 }
+function halo(x,y,r,col){
+ let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'transparent');oval(x,y,r,r,a)
+}
+function stroke(x,y,w,h,col){c.strokeStyle=col;c.lineWidth=1;c.strokeRect(x,y,w,h)}
+function tree(h,seed){
+ oval(3,1,16,5,'#10181bc0');rect(-2,-10,4,11,'#171d1b')
+ for(let n=0;n<15;n++){
+ let u=n/15,b=-n*h/21-4,w=h*(.21-.12*u)*(.86+.2*rnd(seed+n))
+ poly('#101e20',-w,b,0,b-.37*h,w,b,0,b+5)
+ poly(n>11?'#345044':'#233a34',-w,b,0,b-.37*h,-w*.17,b+1)
+ line(-w,b,-w*.24,b-9,1,'#496052')
+ }
+}
+function spire(x,y,h,w=8){
+ rect(x-w,y-h*.45,w*2,h*.45,'#222931')
+ rect(x-w+1,y-h*.45,3,h*.45,'#596067')
+ rect(x-w-2,y-h*.45,2*w+4,3,'#79766a')
+ poly('#101c28',x-w-2,y-h*.45,x,y-h,x+w+2,y-h*.45)
+ poly('#404958',x-w-2,y-h*.45,x,y-h,x-1,y-h*.45)
+ line(x,y-h-6,x,y-h+2,1,brass)
+}
+function arch(x,y,w,h,lit){
+ poly('#141d25',x-w,y,x-w,y-h,x,y-h-w*1.6,x+w,y-h,x+w,y)
+ poly(lit?'#d49b59':'#505963',x-w+2,y-2,x-w+2,y-h,x,y-h-w,x+w-2,y-h,x+w-2,y-2)
+ for(let n of [-.45,0,.45])line(x+w*n,y,x+w*n,y-h-w*(1-Math.abs(n)),1.4,'#2c2626')
+ line(x-w,y-h+2,x+w,y-h+2,2,'#302f30')
+ if(lit)halo(x,y-h/2,w*2.2,'#ffc36b55')
+}
+function fence(w){
+ for(let i=0;i<w;i+=6){rect(i,-15,1.3,16,black);poly(black,i-1,-14,i+.5,-20,i+2,-14)}
+ rect(0,-11,w,1.6,black);rect(0,-4,w,2,black)
+}
+function grave(i){
+ oval(0,2,15,5,'#141d21aa')
+ rect(-10,-4,20,6,'#333f42');rect(-11,-6,22,3,'#798079')
+ if(i%3){
+ rect(-2,-27,5,22,'#797e73');rect(-8,-21,17,4,'#838577');rect(1,-17,2,11,'#444e4d')
+ }else{rect(-7,-17,14,13,'#777970');oval(0,-17,7,6,'#777970');rect(-1,-20,2,9,black);rect(-4,-17,8,2,black)}
+}
+function roses(i){
+ for(let j=0;j<24;j++){let x=rnd(i+j)*34-17,y=rnd(i+j+23)*13-6;oval(x,y,5,4,'#203530');oval(x,y-3,2,2,j%2?'#a94f53':'#632838')}
+}
+function ground(i,r){
+ let k=g.tiles[i],x=X(i),y=Y(i)
+ if(k==='path'){
+ rect(-25,-14.5,50.4,29.5,'#454844')
+ for(let n=0;n<4;n++)for(let a=0;a<4;a++){
+ let u=a*14-(n%2?6:0),v=Math.min(50,u+14)
+ rect(-25+Math.max(0,u),-14+n*7.2,v-Math.max(0,u)-.7,6.5,['#87816f','#7c796e','#767368','#898372'][Math.floor(rnd(i*21+n*4+a)*4)])
+ }
+ }else if(!r){
+ for(let n=0;n<14;n++){
+ let a=rnd(45*i+n)*49-24,b=rnd(i*33+n)*28-14
+ line(a,b,a+1,b-2,1,n%3?'#5b695458':'#17252277')
+ }
+ }else if(r.k==='grave'||r.k==='pyre'){
+ rect(-24,-14,48,28,'#31362e');rect(-16,-9,32,18,'#504637')
+ }else if(r.k==='ship'){
+ for(let j=0;j<4;j++)rect(-25,-14+j*7,50,6,'#69513c')
+ }else{
+ for(let j=0;j<3;j++)for(let l=0;l<4;l++)rect(-25+l*12.5,-14.5+j*9.67,12.1,9.3,(l+j+i)%2?'#736f65':'#595b57')
+ if(['chapel','desk','music'].includes(r.k)&&r.fittings.some(p=>X(p)===x&&Y(p)<=y)){
+ rect(-11,-14.5,22,30,'#6c3737');for(let d of [-9,9])rect(d,-14.5,1,30,brass)
+ }}
+ if(tool||mode===3)stroke(-25,-14.5,50,29,'#e6dbb530')
+ if(k==='path'&&tool)rect(-25,-14.5,50,29,route(gate,i)?'#51a98c38':'#cc463977')
+}
+function roof(r,x,y,w,h){
+ let a=Math.min(40,h*.36),k=r.k
+ rect(x-4,y-4,w+8,h+10,'#111a21')
+ rect(x,y,w,h,'#303d4c')
+ for(let n=0;n<h;n+=5)rect(x,y+n,w,1,'#4c5560')
+ poly('#172634',x,y,x+a,y+a,x+a,y+h-a,x,y+h)
+ poly('#43505b',x+w,y,x+w-a,y+a,x+w-a,y+h-a,x+w,y+h)
+ poly('#202c3d',x,y,x+w,y,x+w-a,y+a,x+a,y+a)
+ stroke(x,y,w,h,'#797467')
+ rect(x+a,y+a,w-a*2,h-a*2,'#2a3847')
+ rect(x+a,y+a,w-a*2,3,'#8c8371')
+ for(let n=x+14;n<x+w-5;n+=26){
+ poly('#161f2b',n-10,y+h,n,y+h-29,n+10,y+h)
+ arch(n,y+h-2,6,12,true)
+ }
+ if(k==='chapel'){
+ let m=x+w/2
+ rect(m-26,y-28,52,63,'#484b52');rect(m-23,y-23,46,55,'#343e49')
+ spire(m,y+15,104,21)
+ for(let i of [-14,0,14])arch(m+i,y+12,6,23,true)
+ oval(m,y+15,13,13,'#151e28');oval(m,y+15,10,10,'#dfac65')
+ for(let n=0;n<8;n++)line(m,y+15,m+10*Math.cos(n*.785),y+15+10*Math.sin(n*.785),1.4,'#433a36')
+ }else if(k==='sky'){oval(x+w/2,y+h/2,37,30,'#526375');oval(x+w/2,y+h/2,24,22,'#273649');oval(x+w/2,y+h/2,14,14,'#161d2b')}
+ else{rect(x+12,y-19,12,29,'#363437');rect(x+10,y-21,16,4,'#938370')}
+}
+function furnishing(k){
+ if(k==='tea'||k==='feast'){
+ oval(0,1,17,9,'#38271e');oval(0,-4,17,9,'#cab896')
+ for(let a of [-8,8]){oval(a,-5,4,3,'#fff5c7');oval(a,-6,2,1.6,'#6c442a')}
+ rect(-1,-18,2,14,gold);glow(0,-18,19)
+ }else if(k==='kiln'){rect(-17,-28,34,31,'#30353c');rect(-20,-31,40,5,'#808076');arch(0,1,11,12,true);glow(0,-5,29)}
+ else if(k==='pyre'){for(let j=0;j<5;j++)box(-4*j,19-j,3,wood)}
+ else if(k==='sky'){line(-8,4,0,-18,3,black);line(8,4,0,-18,3,black);line(-9,-13,14,-32,8,brass);oval(14,-32,4,5,'#9cc7c8')}
+ else if(k==='music'){for(let n=-4;n<=4;n++)rect(n*4,-32+Math.abs(n)*4,3,29-Math.abs(n)*4,brass);rect(-20,-5,40,4,'#ece4cc')}
+ else if(k==='ship'){poly('#371c1d',-29,-16,-17,2,18,2,29,-16,0,-10);rect(-1,-47,2,39,black);poly('#863b36',-15,-42,14,-42,17,-19,-12,-19);line(0,-42,0,-19,2,brass)}
+ else{
+ rect(-16,-12,32,15,'#4d3429');rect(-19,-17,38,9,k==='desk'||k==='shop'?'#916542':'#c2b197')
+ if(k==='chapel'){rect(-1,-38,3,24,brass);rect(-7,-32,15,3,brass)}
+ for(let x of [-13,13]){rect(x,-25,2,12,'#ddd297');glow(x,-25,16)}
+ }}
+function bounds(r){
+ let [x,y]=pt(r.id),[u,v]=pt(r.cells.at(-1))
+ return [x-25,y-14.5,u-x+50,v-y+29]
+}
+function guideAt(x,y,lit){
+ at(x,y,()=>{
+ oval(0,1,9,3,'#04091299')
+ poly('#090e15',-7,0,-3,-22,3,-22,8,0)
+ poly('#333844',-5,-1,-2,-20,0,-19,-1,-3)
+ poly('#10151d',-6,-20,0,-32,6,-20)
+ line(2,-18,10,-13,3,black);rect(9,-15,5,8,black)
+ if(lit){rect(10,-14,3,6,gold);glow(11,-11,19)}
+ })
+}
+function building(r){
+ let [x,y,w,h]=bounds(r),out=['grave','pyre','ship'].includes(r.k),active=booked(r),cut=mode===3||!!tool||mode===2||mode===0&&(active.length||selected===r.id||r.cells.includes(hover))
+ let focus=r.id===selected
+ if(!out){
+ rect(x,y-5,w,6,'#89816c')
+ for(let u of [x,x+w-4])rect(u,y,4,h,'#656664')
+ if(!cut)roof(r,x,y,w,h)
+ else if(mode!==3){
+ for(let n=x+25;n<x+w;n+=50){rect(n-25,y-21,50,19,'#44464b');arch(n,y-3,7,12,!!r.staff)}
+ }
+ }else if(r.k!=='ship'){at(x,y,()=>fence(w));rect(x,y,2,h,black);rect(x+w-2,y,2,h,black)}
+ if(out||cut){
+ for(let [n,i] of r.cells.entries())at(...pt(i),()=>{
+ if(r.k==='grave'){if(n<r.used)grave(n);else stroke(-14,-8,28,16,'#84745a')}
+ else if(r.fittings.includes(i)){
+ let j=active.filter(a=>a.left)[r.fittings.indexOf(i)]
+ if(!j||r.k!=='ship')furnishing(r.k)
+ if(j){
+ let progress=1-j.left/j.duration
+ if(r.k==='ship'){
+ let travel=(276-pt(i)[1]+75)*progress
+ at(Math.sin(progress*5)*8,travel,()=>{furnishing('ship');if(progress>.45){glow(0,-22,48);for(let k=-2;k<=2;k++)poly('#ff9c51',k*5-5,-8,k*5,-34+Math.cos(t*8+k)*9,k*5+4,-8)}})
+ }
+ if(r.k==='chapel'||r.k==='music'||r.k==='feast'){
+ c.save();c.globalAlpha=Math.sin(progress*Math.PI)*.6
+ for(let n=1;n<=6;n++){
+ let p=r.cells[(n*3+1)%r.cells.length]
+ soul(pt(p)[0]-pt(i)[0]-8,pt(p)[1]-pt(i)[1]+5,n)
+ }c.restore()
+ }
+ if(r.k==='sky'){
+ let k=progress*progress*185
+ line(14,-32,14,-32-k,1,'#afd4ddb3');halo(14,-32-k,26,'#d2f9ffb3')
+ for(let n=0;n<16;n++){let x=Math.cos(n*3)*progress*53,y=Math.sin(n*3)*progress*35;oval(14+x,-32-k+y,1.3,1.3,'#fff0bd')}
+ }
+ if(r.k==='kiln')halo(0,-6,35+7*Math.sin(t*4),'#fa8138aa')
+ }
+ if(j&&r.k==='pyre'){for(let m=-2;m<=2;m++)poly('#e6853e',m*5-6,-17,m*5,-38+Math.sin(t*7+m)*9,m*5+6,-17);glow(0,-29,32)}
+ }else if(r.k==='chapel'&&!r.fittings.some(p=>X(p)===X(i))){rect(-18,-3,36,7,'#452e24');rect(-18,-6,36,4,'#8d6641')}
+ if(mode===3&&r.fittings.includes(i))stroke(-20,-11,40,22,gold)
+ })
+ if(mode!==3&&r.doors.length)for(let n=0;n<workers(r);n++)at(...pt(r.k==='grave'?r.cells[n]:r.fittings[n]),()=>guideAt(17,9,false),.78)
+ }
+ if(!out&&!cut){for(let u of [x,x+w])spire(u,y+6,r.k==='chapel'?68:44,6)}
+ stroke(x,y,w,h,focus?gold:'#90836b')
+ if(tool==='door'&&focus)for(let i of r.edges)at(...pt(i),()=>rect(-23,-13,46,26,'#97dd9b9c'))
+ for(let i of r.doors){
+ let [a,b]=pt(i),u=Math.max(x,Math.min(a,x+w)),v=Math.max(y,Math.min(b,y+h))
+ at(u,v,()=>{c.rotate(Math.atan2(b-v,a-u)-Math.PI/2);rect(-13,-5,26,12,black);rect(-12,-3,24,7,'#ae804b');rect(-12,3,24,2,gold);poly(gold,-6,7,6,7,0,12);glow(0,0,18)})
+ }}
+function locationOf(j){
+ let [x,y]=pt(j.at)
+ if(j.left){
+ let r=byId(j.room),slot=booked(r).filter(b=>b.left).indexOf(j)
+ if(r.k==='grave')return pt(r.cells[Math.min(r.used+slot,r.cells.length-1)])
+ if(mode===1&&!tool)return [x,y]
+ return pt(r.fittings[slot]??r.id)
+ }
+ if(j.walk.length){let [u,v]=pt(j.walk[0]);return [x+(u-x)*j.travel,y+(v-y)*j.travel]}
+ return [x+Math.sin(j.id*8)*9,y+Math.cos(j.id*5)*6]
+}
+function soul(x,y,id){
+ at(x,y+Math.sin(t*2+id)*2,()=>{
+ halo(0,-14,23,'#abefe677')
+ oval(0,-25,3.8,5,'#defaf2')
+ poly('#b9e6dcbd',-4,-20,3,-20,7,0,1,-4,-6,1)
+ line(-3,-18,-6,-9,2,'#ecfff9');line(3,-19,6,-10,2,'#dff5f0')
+ if(id%3===1)rect(-6,-29,12,2,'#bdede5')
+ })
+}
+function actors(){
+ for(let j of g.returning)guideAt(...locationOf(j),false)
+ for(let j of g.jobs){
+ let [x,y]=locationOf(j)
+ if(j.left){rect(x-15,y+10,30,3,black);rect(x-15,y+10,30*(1-j.left/j.duration),2,gold)}
+ if(j.walk.length&&need(j)===j.k){
+ let [a,b]=pt(j.at),[u,v]=pt(j.walk[0]),d=Math.sign(u-a),e=Math.sign(v-b)
+ for(let n of [2,3,4])guideAt(x-11*d*n,y-10*e*n,false)
+ at(x-13*d,y-10*e,()=>{rect(-10,-8,20,9,'#432c21');rect(-10,-9,20,6,'#ad7742');rect(-5,-7,10,1,gold)})
+ }
+ if(j.guide)guideAt(x+10,y+6,true)
+ soul(x-6,y+3,j.id)
+ if(j.id===focusId)poly(gold,x-11,y-42,x-1,y-42,x-6,y-34)
+ }
+ for(let j of g.done.slice(0,3)){
+ let d=g.time-j.end
+ if(d<3){c.globalAlpha=1-d/3;let [x,y]=pt(j.at);soul(x,y-d*17,j.id);c.globalAlpha=1}
+ }}
+function scenery(){
+ let bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#526268');bg.addColorStop(.5,'#1f3237');bg.addColorStop(1,'#101c26')
+ c.fillStyle=bg;c.fillRect(0,0,W,H)
+ c.save();c.translate(ox,oy);c.scale(S,S)
+ for(let n=-15;n<=15;n++){
+ at(n*44,-286,()=>tree(55+105*rnd(n+40),n))
+ if(n%3===0)at(n*43,-284,()=>thorn(116,n+72))
+ }
+ for(let n=0;n<135;n++)rect(rnd(n)*1300-650+Math.sin(t+n)*9,284+rnd(n+71)*180,12+22*rnd(4*n),1,'#9cb6b32b')
+ rect(-479,-280,958,570,'#171e25');rect(-475,-276,950,552,'#34453f')
+ for(let i=0;i<50;i++)halo(rnd(i)*930-465,rnd(i+42)*540-270,88,i%2?'#0d252c4d':'#79805c36')
+ at(-475,-276,()=>fence(950))
+ for(let x=-475;x<=475;x+=50)spire(x,-271,26,4)
+ for(let side of [-1,1]){
+ rect(475*side-4,-280,8,559,'#535c59')
+ for(let y=-270;y<280;y+=45)at(side*510,y,()=>{tree(75+rnd(y)*45,y);if(y%2===0)thorn(112,y)})
+ }
+ let plan=tool&&hover>=0&&(drag?.a??0)>=0?shape(drag?.a??hover,hover,tool):[],err=plan.length?invalid(plan,tool):'Already placed'
+ let cells=new Map()
+ for(let r of g.rooms)for(let i of r.cells)cells.set(i,r)
+ for(let i of all)at(...pt(i),()=>ground(i,cells.get(i)))
+ if(!of('tea').length&&(!tool||tool==='tea')&&g.jobs.some(j=>j.id===0)){
+ for(let i of area(P(2,8),P(3,9)))if(!g.tiles[i]&&!cells.has(i))at(...pt(i),()=>{rect(-24,-14,48,28,'#ffe08236');stroke(-24,-14,48,28,gold)})
+ }
+ for(let r of g.rooms)building(r)
+ for(let i of all){
+ let k=g.tiles[i]
+ if(!k||k==='path')continue
+ at(...pt(i),()=>{
+ if(k==='lamp')lamp()
+ if(k==='bench'){rect(-16,-4,32,8,'#593931');rect(-16,-10,32,5,'#8d6447')}
+ if(k==='rose')roses(i)
+ if(k==='yew')tree(mode===3||tool?29:54+rnd(i)*16,i)
+ if(k==='fence')at(-25,0,()=>fence(50))
+ })
+ }
+ for(let x of [-475,26])at(x,276,()=>fence(449))
+ for(let x of [-26,26]){spire(x,279,70,9);at(x,261,lamp,.8)}
+ rect(-27,276,54,81,'#534e49')
+ for(let j=0;j<10;j++)rect(-26,276+j*8,52,1,'#252a2b')
+ actors()
+ if(!tool&&hover>=0)at(...pt(hover),()=>stroke(-25,-14,50,28,'#f6ddb5b3'))
+ if(['lamp','rose','yew','bench'].includes(tool)&&hover>=0)for(let i of all)if(dist(i,hover)<=2)at(...pt(i),()=>rect(-25,-14,50,28,'#f6d18b38'))
+ for(let i of plan)at(...pt(i),()=>{rect(-25,-14,50,29,err||tool==='clear'?'#f1636288':'#8bcba577');stroke(-25,-14,50,29,err?'#d98071':'#bdedc2')})
+ c.restore()
+ let vignette=c.createRadialGradient(W/2,H/2,H*.24,W/2,H/2,Math.max(W,H)*.63)
+ vignette.addColorStop(0,'#08112000');vignette.addColorStop(1,'#060c18a8')
+ c.fillStyle=vignette;c.fillRect(0,0,W,H)
+ for(let n=0;n<9;n++)at((rnd(n+71)*(W+600)+t*9)%(W+600)-300,H*rnd(n+45),()=>{c.scale(1,.14);halo(0,0,300,'#b8ccc826')})
+ for(let i=0;i<150;i++){let x=(rnd(i)*W+t*63)%W,y=(rnd(i+5)*H+t*250)%H;line(x,y,x+2,y+8,.7,'#c4d6de38')}
+ for(let r of g.rooms){
+ if(tool)continue
+ let [x,y,w,h]=bounds(r),bad=!r.doors.length||!r.staff||free(r)<=0
+ if(r.cells.includes(hover)||S<.49&&r.id!==selected&&!bad)continue
+ let s=name(r.k)+(bad?(free(r)<=0?' · full':' !'):booked(r).length?' · '+booked(r).length:'')
+ c.font='600 12px Georgia';let b=c.measureText(s).width+14
+ at(ox+(x+w/2)*S,oy+(y+(booked(r).length?-10:10))*S,()=>{rect(-b/2,-10,b,19,'#10191deb');stroke(-b/2,-10,b,19,r.id===selected?gold:'#807254');c.textAlign='center';c.fillStyle=bad?'#fa9685':'#efddbb';c.fillText(s,0,4)})
+ }
+ if(hover>=0&&tool){
+ let i=plan[0],j=plan.at(-1)
+ $('hover').innerText=err||(tool==='clear'?'Remove':tool==='door'?'Set entrance':tool==='fit'?(adding?'Install £45':'Move here'):(isRoom(tool)?(X(j)-X(i)+1)+' × '+(Y(j)-Y(i)+1)+' · ':'')+'£'+price(tool,plan.length))
+ $('hover').style.left=Math.max(0,Math.min(W-185,ox+pt(hover)[0]*S+18))+'px';$('hover').style.top=Math.max(5,oy+pt(hover)[1]*S-35)+'px'
+ }else $('hover').innerText=''
+}
+
 C.onpointerdown=e=>{
  if(e.button!==0)return
  hover=hit(e);drag={a:hover,x:e.clientX,y:e.clientY,dx,dy,pan:!tool||e.shiftKey}
@@ -582,11 +772,8 @@ C.onpointerup=e=>{
  if(!drag)return
  let a=drag.a,b=hit(e),m=drag.moved;drag=null
  if(!m){
- let labelRoom=!tool&&g.rooms.find(r=>{
- let [x,y]=pt(r.cells.at(-1)),[u]=pt(r.cells[0])
- return Math.abs(e.offsetX-ox-(x+u)*S/2)<38&&Math.abs(e.offsetY-oy-(y+20)*S+3)<11
- })
- if(labelRoom)inspectRoom(labelRoom.id);else build(a,b)
+ let soul=!tool&&g.jobs.find(j=>{let [x,y]=locationOf(j);return Math.hypot((e.offsetX-ox)/S-x,(e.offsetY-oy)/S-y+12)<17})
+ if(soul)inspectJob(soul.id);else build(a,b)
  }
  if(e.pointerType==='touch')hover=-1
 }
@@ -594,7 +781,7 @@ C.onpointercancel=()=>drag=null
 C.onpointerleave=()=>hover=-1
 C.oncontextmenu=e=>{e.preventDefault();cancel();render()}
 C.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY>0?.9:1.11)}
-onkeydown=e=>{if($('modal').open)return;if(e.key==='Escape'){cancel();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
+onkeydown=e=>{if($('modal').open)return;if(e.key.toLowerCase()==='v')cycle();if(e.key==='Escape'){cancel();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
 onresize=resize;onpagehide=save
 let last=performance.now(),ui=0
 function frame(now){
@@ -603,6 +790,6 @@ function frame(now){
  c.setTransform(C.width/W,0,0,C.height/H,0,0);scenery()
  requestAnimationFrame(frame)
 }
-resize();pace(0);render();requestAnimationFrame(frame)
+resize();pace(0);render();requestAnimationFrame(frame);if(!g.opened)intro()
 </script>
 </html>
