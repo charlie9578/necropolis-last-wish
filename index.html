@@ -84,6 +84,13 @@ dialog.story{text-align:center;padding:32px 35px}
 .mix output{text-align:right;color:var(--gold)}
 @media(max-width:800px){#camera button{height:31px}#camera{top:41px}#guide{max-width:calc(100% - 8px);padding:5px 7px;max-height:36px;overflow:auto;line-height:1.12}}
  .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff10;color:#c9c9bc}.stat b{color:var(--gold)}.bars{height:78px;display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid #6e644c}.bars div{flex:1;max-width:34px;position:relative}.bars i{position:absolute;bottom:100%;font:11px Georgia;color:#ddd}.policies{gap:3px}.policies button{font-size:12px;flex:1;padding:6px 2px;text-align:center}
+nav button{font-size:12px;min-width:0}
+.mission h3{margin:5px 0 8px;color:#f3d6a3}
+.mission p{margin:7px 0 10px;line-height:1.5}
+.mission button{width:100%;margin:5px 0 0;color:#e6d1a6}
+.meter{display:flex;gap:4px;margin:14px 0 3px}
+.meter i{flex:1;height:7px;background:#343f41;border-radius:1px}
+.meter .filled{background:#d1ad6e;box-shadow:0 0 7px #cb983a33}
 </style>
 <header><div class="row title"><svg viewBox="0 0 32 48" style="height:50px;width:35px" fill="none" stroke="currentColor"><path d="M16 0v48M2 16h28M8 11l8 5 8-5M9 26l7 15 7-15M16 4L2 26l14 18 14-18Z"/></svg><h1>Necropolis<small>Last Wish</small></h1></div>
 <span class="space"></span><div><small>Treasury</small><strong id="cash"></strong></div><div><small>Renown</small><strong id="rep"></strong></div><div><small>At peace</small><strong id="souls"></strong></div><div class="optional"><small>Haunting</small><strong id="lost"></strong></div><span class="space"></span><div><small id="day"></small><strong id="clock"></strong></div><span class="row" id="speed"></span><button onclick="help()">?</button></header>
@@ -154,7 +161,7 @@ try{g=JSON.parse(localStorage.getItem(key))||g}catch{stored=false}
 setBounds(g.gardens,g.hill)
 // Resume old estates at their usual cadence without a pending surge or holiday.
 if(g.surge||g.warned||g.restUntil>g.time||g.graceUntil>g.time)g.next=g.time+14
-if(!g.gardens)g.next=Math.min(g.next,g.time+14)
+if(!g.won||g.interval==null)g.next=Math.min(g.next,g.time+14)
 for(let obsolete of ['surge','warned','surgeAt','restUntil','graceUntil'])delete g[obsolete]
 let speed=0,tool='',panel='Build',selected=null,hover=-1,drag=null,t=0,timer,focusId=null
 const byId=id=>g.rooms.find(r=>r.id===id),occupant=i=>g.rooms.find(r=>r.cells.includes(i))
@@ -564,9 +571,74 @@ function caseStatus(j){
 }
 const gardenPeace=()=>g.done.filter(j=>j.k==='pyre'&&j.peace).length
 const gardenGoal=8
-function arrivalGap(){
- if(!g.gardens)return 14
- return 21+Math.sin(g.time/27)*3-(g.rep-50)*.04
+// Score the last eight funerals plus current queues. Long waits still
+// reduce demand when a missing room has stopped completions altogether.
+const hillGoal=8
+const gateLimit=()=>g.won?16:8
+function demandReport(){
+ let recent=g.done.slice(0,8)
+ let first=recent.filter(j=>!j.haunted).length
+ let wait=recent.reduce((n,j)=>n+(j.wait||0),0)/Math.max(1,recent.length)
+ let queues=new Map()
+ for(let j of g.jobs){
+  if(j.left||j.walk.length)continue
+  let key=j.room===null&&!j.guide&&guides()<=0&&available(need(j)).length?'guide':need(j)
+  if(!queues.has(key))queues.set(key,[])
+  queues.get(key).push(j)
+ }
+ let blocked=[...queues].sort((a,b)=>b[1].length-a[1].length)
+ let waiting=blocked.reduce((n,p)=>n+p[1].length,0)
+ let score=0.2*g.rep+50*first/Math.max(1,recent.length)+30*Math.max(0,1-wait/45)
+ let target=Math.min(24,Math.max(6,Math.round(24-.18*score+Math.max(0,waiting-2)*1.5)))
+ return {first,count:recent.length,wait,waiting,blocked,target}
+}
+function arrivalGap(){return g.won?(g.interval??14):14}
+function adjustDemand(){
+ if(!g.won)return
+ g.reviewAt??=g.time+30
+ if(g.time<g.reviewAt)return
+ g.reviewAt=g.time+30
+ let current=arrivalGap(),goal=demandReport().target
+ let step=Math.max(-2,Math.min(2,goal-current))
+ g.interval=current+step
+ if(g.next>g.time)g.next=g.time+(g.next-g.time)*g.interval/current
+}
+function missionBuild(k){changePanel(0);pick(k)}
+function mission(){
+ let chapter=g.hill?2:g.gardens?1:0
+ let title=['Blackmere','Ashen Gardens','Hollow Hill'][chapter]
+ let completeChapter=[g.won,g.gardenWon,g.hillWon][chapter]
+ let goal=[stories.length,gardenGoal,hillGoal][chapter]
+ let achieved=[g.done.filter(j=>j.id<stories.length&&j.peace).length,gardenPeace(),hillPeace()][chapter]
+ let progress=completeChapter?goal:Math.min(achieved,goal)
+ let objective=['Bring peace to the first eight souls. A ghost counts once you fulfil its wish.','Bring peace to eight souls who chose the funeral pyre. Either resting place counts.','Bring peace to eight souls in the Catacombs or Mausoleum. Both rites count towards the same total.'][chapter]
+ let s='<div class="mission"><small>Chapter '+['I','II','III'][chapter]+' · '+(completeChapter?'Complete':'In progress')+'</small><h3>'+title+'</h3><p>'+(completeChapter?(g.hill?'All three districts are open. Continue building in free play.':'Continue here or open the next district when ready.'):objective)+'</p>'
+ s+='<div class="meter">'+Array.from({length:goal},(_,i)=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</div><div class="stat"><span>'+(completeChapter?'Chapter complete':'At peace')+'</span><b>'+(completeChapter?'✓':progress+' / '+goal)+'</b></div>'
+ if(g.won&&!g.gardens)s+=btn('Open Ashen Gardens · £350 grant','openGardens()')
+ if(g.gardenWon&&!g.hill)s+=btn('Open Hollow Hill · £800 grant','openHill()')
+ if(g.hill)s+=btn('View Hollow Hill','focusHill()')
+ let needed=(chapter===0?['seance',...(g.jobs.some(j=>j.k==='kiln'&&j.step>=2)?['kiln']:[])]:chapter===1?['pyre','garden']:Object.keys(hillSites)).filter(k=>!of(k).length)
+ if(needed.length&&!completeChapter)s+='<small>Facilities to build</small>'+needed.map(k=>btn(name(k),"missionBuild('"+k+"')")).join('')
+ let linger=haunts().filter(j=>chapter===0?j.id<8:chapter===1?j.k==='pyre':vault(j.k))
+ if(!completeChapter&&linger.length)s+='<small>Awaiting a tribute · '+linger.length+'</small>'+linger.map(j=>btn(j.who+' · '+name(j.w),'focusWish('+j.id+')')).join('')
+ let {first,count,wait,waiting,blocked,target}=demandReport(),gap=arrivalGap()
+ let trend=!g.won?'Introductory pace':gap===target?'Steady':target<gap?'Rising ↑':'Easing ↓'
+ let closed=!of('seance').some(r=>r.doors.length)?'Connect a séance chamber to the gate.':g.jobs.length>=gateLimit()?'The estate is full. Arrivals resume as spaces open.':!g.won&&g.serial>=stories.length?'Settle the first eight souls to reopen the gate.':''
+ s+='<hr><small>Demand · '+trend+'</small><div class="stat"><span>Arrival interval</span><b>'+gap+'s · '+(60/gap).toFixed(1)+'/min</b></div>'
+ if(closed)s+='<p class="bad">'+closed+'</p>'
+ if(g.won){
+ s+='<div class="stat"><span>At peace first time</span><b>'+first+' / '+count+'</b></div><div class="stat"><span>Average queue time</span><b>'+Math.round(wait)+'s</b></div><p>Every 30 seconds, demand responds to Renown, the last eight funerals and current queues. Short waits and wishes met first time attract more souls.</p>'
+ }else s+='<p>After the first eight souls find peace, demand will respond to your performance.</p>'
+ s+='<small>Waiting now · '+waiting+'</small>'
+ if(!waiting)s+='<p>No queues at present.</p>'
+ for(let [k,list] of blocked.slice(0,3)){
+ let j=list[0],r=byId(j.room)
+ if(k==='guide')s+=btn(list.length+' waiting for guides · Staff','changePanel(2)')
+ else if(!r)s+=btn(list.length+' · '+caseStatus(j),'inspectJob('+j.id+')')
+ else s+=btn(list.length+' waiting · '+name(k),'inspectRoom('+r.id+')')
+ }
+ if(waiting)s+='<p>Hire guides if souls are waiting for escorts. For a busy room, add a staffed station or build another room.</p>'
+ return s+'</div>'
 }
 function openGardens(){
  if(!g.won||g.gardens)return
@@ -607,22 +679,22 @@ function openHill(){
  for(let [x,y] of [[1,29],[2,28],[17,29],[16,35],[2,35],[4,36]])g.tiles[P(x,y)]='yew'
  let joined=hillRoad()
  connect();group=0;changePanel(0);pace(0);focusHill();save();chime(165)
- show('III · Hollow Hill','The vaults have been unsealed. Someone inside has been knocking since 1824.<br><br>Bring peace to four souls in the Catacombs or Mausoleum. A bequest of £800 covers the five new buildings.<br><br>Fragmented memories can require both forms of Communion. Equip ceremony rooms by clicking them.<br><br>Start with a Confessional for private Communion. Wishes may call for embalming or a candlelit service at the Shrine. Select each building to see a suggested plot.'+(joined?'':'<br><br>Connect the new avenue to a gate path before starting.')+' Resume with 1×.',btn('Choose Confessional',"$(&quot;modal&quot;).close();pick('confession')"))
+ show('III · Hollow Hill','The vaults have been unsealed. Someone inside has been knocking since 1824.<br><br>Bring peace to eight souls in the Catacombs or Mausoleum. A bequest of £800 covers the five new buildings.<br><br>Fragmented memories can require both forms of Communion. Equip ceremony rooms by clicking them.<br><br>Start with a Confessional for private Communion. Wishes may call for embalming or a candlelit service at the Shrine. Select each building to see a suggested plot.'+(joined?'':'<br><br>Connect the new avenue to a gate path before starting.')+' Resume with 1×.',btn('Choose Confessional',"$(&quot;modal&quot;).close();pick('confession')"))
 }
 function victory(){
- if(g.hill&&!g.hillWon&&hillPeace()>=4){
+ if(g.hill&&!g.hillWon&&hillPeace()>=hillGoal){
   g.hillWon=true;save();chime(440)
-  show('Silence under the hill','Four souls rest peacefully in the vaults. The knocking has stopped, apart from the occasional polite request for a lamp. All three districts remain open for free play.')
+  show('Silence under the hill','Eight souls rest peacefully in the vaults. The knocking has stopped, apart from the occasional polite request for a lamp. All three districts remain open for free play.')
  }
  if(g.gardens&&!g.gardenWon&&gardenPeace()>=gardenGoal){
  g.gardenWon=true;save();chime(440)
- show('The orchard remembers','Eight souls who chose the funeral pyre have found peace. Their names remain in the Ledger. Keep playing here or open Hollow Hill from Build whenever you like.',btn('Open Hollow Hill','openHill()'))
+ show('The orchard remembers','Eight souls who chose the funeral pyre have found peace. Their names remain in the Ledger. Keep playing here or open Hollow Hill from Mission whenever you like.',btn('Open Hollow Hill','openHill()'))
  $('modal').querySelector('button').textContent='Keep tending the gardens'
  }
  if(!g.won&&rested()===stories.length){
  g.won=true;g.next=g.time+14;save();chime(392)
  let count=g.done.filter(j=>j.haunted).length
- show('Eight names in the book','Every soul is at peace. '+(count?count+' of the eight stayed behind until you fulfilled their wishes.':'You fulfilled every wish before the last rite.')+'<br><br>Their memorials remain. Keep playing here or open Ashen Gardens from Build whenever you like.',btn('Open Ashen Gardens','openGardens()'))
+ show('Eight names in the book','Every soul is at peace. '+(count?count+' of the eight stayed behind until you fulfilled their wishes.':'You fulfilled every wish before the last rite.')+'<br><br>Their memorials remain. Keep playing here or open Ashen Gardens from Mission whenever you like.',btn('Open Ashen Gardens','openGardens()'))
  $('modal').querySelector('button').textContent='Stay in Blackmere'
  }}
 function release(){
@@ -672,13 +744,13 @@ function advance(j,dt){
  if(j.travel>=1){j.at=j.walk.shift();j.travel=j.walk.length?j.travel-1:0}
 }
 function tick(dt){
- g.time+=dt;if(!g.tributeRange3){g.tributeRange3=true;release()}manage(dt)
+ g.time+=dt;if(!g.tributeRange3){g.tributeRange3=true;release()}manage(dt);adjustDemand()
  for(let r of of('shop')){
  if(!r.staff||!r.doors.length||g.stock>=8)continue
  r.work=(r.work||0)+dt*workers(r)
  if(r.work>=14){r.work-=14;g.stock++;g.made++;cue('craft')}
  }
- if(g.time>=g.next&&(g.won||g.serial<stories.length)&&g.jobs.length<(g.hill?10:8)&&of('seance').some(r=>r.doors.length)){
+ if(g.time>=g.next&&(g.won||g.serial<stories.length)&&g.jobs.length<gateLimit()&&of('seance').some(r=>r.doors.length)){
  arrive();cue('arrival')
  g.next=g.time+arrivalGap()
  }
@@ -797,7 +869,7 @@ function show(h,s,extra=''){
 function restart(){show('Abandon Blackmere?','Starting again replaces this estate.','<button onclick="g=fresh();group=0;g.opened=true;connect();arrive();home();changePanel(0);pace(0);save();$(&quot;modal&quot;).close()">Start again</button>')}
 function pace(n){if(n)enableSound();speed=n;$('speed').innerHTML=[0,1,3].map(i=>'<button class="'+(speed===i?'active':'')+'" onclick="pace('+i+')">'+(i?i+'×':'Ⅱ')+'</button>').join('');refresh()}
 function cancel(){tool='';selected=focusId=null;drag=null;hover=-1;$('hover').innerHTML=''}
-function changePanel(i){panel=['Build','Ledger','Staff','Records'][i];cancel();$('paper').scrollTop=0;render()}
+function changePanel(i){panel=['Build','Ledger','Staff','Records','Mission'][i];cancel();$('paper').scrollTop=0;render()}
 function pick(k){group=categories().findIndex(([,keys])=>keys.includes(k));let prev=tool;cancel();tool=prev===k?'':k;render()}
 function inspectRoom(id){cancel();panel='Build';$('paper').scrollTop=0;selected=id;render()}
 function inspectJob(id){cancel();focusId=id;let j=g.jobs.find(j=>j.id===id)||g.done.find(j=>j.id===id);selected=j.room??j.memorial??null;render()}
@@ -811,12 +883,12 @@ function catalog(k){
 function update(el,v){if(el.dataset.content!==v){el.innerHTML=v;el.dataset.content=v}}
 function intro(){
  $('modal').className='story'
- $('modal').innerHTML='<small>Level 1 &nbsp; ✦ &nbsp; Blackmere</small><h2>Everyone gets two funerals.</h2><p>The first is for the living.<br>The second is for the dead.</p><p style="font:15px/1.5 system-ui">Help eight souls find peace. Start by building a séance chamber on the gold outline. Your staff will guide each soul through the rest.</p><button onclick="begin()">Open the gates</button>'
+ $('modal').innerHTML='<small>Level 1 &nbsp; ✦ &nbsp; Blackmere</small><h2>Everyone gets two funerals.</h2><p>The first is for the living.<br>The second is for the dead.</p><p style="font:15px/1.5 system-ui">Check the Mission tab for goals. Start by building a séance chamber on the gold outline. Your staff will guide each soul through the rest.</p><button onclick="begin()">Open the gates</button>'
  $('modal').showModal()
 }
 function begin(){enableSound();chime(165);$('modal').close();g.opened=true;save();pace(1);pick('seance')}
 function help(){
- show(g.hill?'Blackmere · Hollow Hill':g.gardens?'Blackmere · Ashen Gardens':'Blackmere · The first eight',(g.hill?'Help four souls find peace in the Catacombs or Mausoleum. A Confessional can replace the Séance, embalming can replace the Mortuary, and the Shrine can replace the Chapel. Honour each wish at the resting place.<br><br>':g.gardens?'Help eight souls who chose the pyre find peace. Ashes from either rite go to the Urn Wall or Memorial Garden according to each wish.<br><br>':'')+'Reception → Séance → Mortuary → Chapel (if requested) → Final rite.<br><br>Click for a staffed 2 × 2 room or drag larger. Place it beside a path to the gate. Inspect an empty room to move its entrance or station. Demolition refunds construction in full.<br><br>Set Communion under Staff. Balanced pursues a second reading when space allows, Thorough always follows fragmented memories, and Expedient takes five seconds. Click a building to install furnishings, one per three tiles. A missed service wish triggers automatic remembrance when a suitable room is equipped. Place the tribute within three steps of the individual memorial. Woodland shade requires two yews within four steps. If you miss a wish, click the ghost or its Ledger entry to help it later. Once released, a soul never needs care again. Each urn wall tile holds three urns. Click a tile repeatedly to browse its occupants. Each funeral needs one coffin. Build Coffin works or buy automatically. Hire guides under Staff.<br><br>Space pauses, L toggles building names, V cycles Auto, Roofs, Cutaway and Plan, Esc cancels. Drag to pan and scroll to zoom. '+(stored?'Local autosave enabled.':'Storage unavailable.'),btn('Sound','mixer()')+btn('Restart','restart()'))
+ show(g.hill?'Blackmere · Hollow Hill':g.gardens?'Blackmere · Ashen Gardens':'Blackmere · The first eight',(g.hill?'Help eight souls find peace in the Catacombs or Mausoleum. A Confessional can replace the Séance, embalming can replace the Mortuary, and the Shrine can replace the Chapel. Honour each wish at the resting place.<br><br>':g.gardens?'Help eight souls who chose the pyre find peace. Ashes from either rite go to the Urn Wall or Memorial Garden according to each wish.<br><br>':'')+'Reception → Séance → Mortuary → Chapel (if requested) → Final rite.<br><br>Click for a staffed 2 × 2 room or drag larger. Place it beside a path to the gate. Inspect an empty room to move its entrance or station. Demolition refunds construction in full.<br><br>Set Communion under Staff. Balanced pursues a second reading when space allows, Thorough always follows fragmented memories, and Expedient takes five seconds. Click a building to install furnishings, one per three tiles. A missed service wish triggers automatic remembrance when a suitable room is equipped. Place the tribute within three steps of the individual memorial. Woodland shade requires two yews within four steps. If you miss a wish, click the ghost or its Ledger entry to help it later. Once released, a soul never needs care again. Each urn wall tile holds three urns. Click a tile repeatedly to browse its occupants. Each funeral needs one coffin. Build Coffin works or buy automatically. Hire guides under Staff.<br><br>Open Mission for district goals, demand and expansion. Space pauses, L toggles building names, V cycles Auto, Roofs, Cutaway and Plan, Esc cancels. Drag to pan and scroll to zoom. '+(stored?'Local autosave enabled.':'Storage unavailable.'),btn('Sound','mixer()')+btn('Restart','restart()'))
 }
 function cycle(){mode=(mode+1)%4;$('walls').innerText=['Auto','Roofs','Cutaway','Plan'][mode]}
 const tributes=['lamp','rose','yew','angel','bench']
@@ -828,7 +900,7 @@ const categories=()=>[
 let group=0
 function switchGroup(n){cancel();group=n;$('paper').scrollTop=0;render()}
 function render(){
- $('tabs').innerHTML=['Build','Ledger','Staff','Records'].map((s,i)=>'<button class="'+(panel===s?'active':'')+'" onclick="changePanel('+i+')">'+s+'</button>').join('')
+ $('tabs').innerHTML=['Build','Ledger','Staff','Records','Mission'].map((s,i)=>'<button class="'+(panel===s?'active':'')+'" onclick="changePanel('+i+')">'+s+'</button>').join('')
  $('paper').dataset.content=''
  C.style.cursor=tool?'crosshair':'grab';refresh()
 }
@@ -883,20 +955,14 @@ function refresh(){
  let current=[...g.jobs,...g.done].find(j=>j.id===focusId),r=byId(selected)
  $('cash').innerText='£'+g.cash;$('rep').innerText=g.rep;$('souls').innerText=rested()+(g.won?'':' / 8');$('lost').innerText=ghosts.length
  $('day').innerText=g.hill&&!g.hillWon?'Level 3':g.gardens&&!g.gardenWon?'Level 2':g.won?'Free play':'Level 1';$('clock').innerText=Math.floor(g.time/60)+':'+String(Math.floor(g.time%60)).padStart(2,'0')
- $('summary').innerHTML='<span>'+g.jobs.length+' on site</span><span>'+ghosts.length+' haunting</span><span>'+(speed?'Gates open':'Paused')+'</span>'
+ $('summary').innerHTML='<span>'+g.jobs.length+' on site</span><span>'+ghosts.length+' haunting</span><span>'+(speed?(g.won?'1 per '+arrivalGap()+'s':'Gates open'):'Paused')+'</span>'
  let offline=g.rooms.find(a=>!a.doors.length)
- let message=!of('seance').length?(suggested('seance').length?'Place the séance chamber on the gold tiles':'Build a séance chamber by a path'):offline?'Connect '+name(offline.k)+' to the gate':block?caseStatus(block)+' for '+block.who:!speed?'Paused · select 1× to resume':ghosts.length?'Select a ghost to fulfil its wish':'Blackmere · '+g.serial+(g.won?' arrivals':' of 8 arrived')
+ let message=!of('seance').length?(suggested('seance').length?'Place the séance chamber on the gold tiles':'Build a séance chamber by a path'):offline?'Connect '+name(offline.k)+' to the gate':block?caseStatus(block)+' for '+block.who:!speed?'Paused · select 1× to resume':ghosts.length?'Select a ghost to fulfil its wish':g.won?'Demand · one soul every '+arrivalGap()+'s · Mission for details':'Blackmere · '+g.serial+(g.won?' arrivals':' of 8 arrived')
  $('guide').innerHTML='<b>✦</b>'+message
  let s=''
- if(panel==='Records')s=records()
+ if(panel==='Mission')s=mission()
+ else if(panel==='Records')s=records()
  else if(panel==='Build'){
- if(g.won&&!g.gardens)s+=btn('Open Ashen Gardens','openGardens()')
- if(g.gardenWon&&!g.hill)s+=btn('Open Hollow Hill','openHill()')
- if(g.hill){
- s+='<div class="row"><small>Hollow Hill · '+(g.hillWon?'Complete':hillPeace()+' / 4 at peace')+'</small>'+btn('View','focusHill()')+'</div>'
- let next=Object.keys(hillSites).find(k=>!of(k).length)
- if(next&&!g.hillWon)s+=btn('Build '+name(next),"pick('"+next+"')")
- }else if(g.gardens)s+='<small>Ashen Gardens · '+(g.gardenWon?'Complete':gardenPeace()+' / '+gardenGoal+' pyre wishes')+'</small>'+(g.gardenWon?'':'<div class="row">'+['pyre','garden'].map(k=>btn((of(k).length?'✓ ':'')+({pyre:'Pyre',garden:'Garden'}[k]),"pick('"+k+"')")).join('')+'</div>')
  s+='<div class="row jump">'+categories().map(([label],n)=>'<button class="'+(group===n?'active':'')+'" onclick="switchGroup('+n+')">'+label+'</button>').join('')+'</div>'
  if(ghosts.length)s+='<small>Restless spirits · '+ghosts.length+'</small>'+ghosts.slice(0,3).map(j=>'<button class="entry alert" onclick="focusWish('+j.id+')">'+icon(j.w)+'<span>'+j.who+'<em>'+name(j.w)+' · '+name(serviceWish(j)?chapelFor(j):destination(j))+'</em></span>›</button>').join('')
  if(ghosts.length>3)s+=btn('All spirits in Ledger','changePanel(1)')
@@ -908,7 +974,7 @@ function refresh(){
  }else{
  s='<small>Communion · '+policyName()+'</small><div class="row policies">'+['Expedient','Balanced','Thorough'].map((n,i)=>'<button class="'+(policyName()===n?'active':'')+'" onclick="policy('+i+')">'+n+'</button>').join('')+'</div><p style="margin-top:8px">'+(g.quick?'5s · rite only. Crystal balls also reveal simple wishes.':g.thorough?'13s · always seek a second reading for fragmented souls.':'13s · seek a second reading if the other room has space.')+'</p><small>Guides</small><p>'+guides()+' of '+g.guides+' available · '+g.returning.length+' returning</p>'+btn('Hire guide £55','hireGuide()',g.cash<55)+'<small>Coffins · '+g.stock+' / 8</small><p>'+g.made+' made · '+g.imports+' purchased<br>One per funeral. Imports cost £30. A marked headstone costs £12 per burial.</p><small>Staffed rooms</small>'+g.rooms.map(a=>'<button class="entry" onclick="inspectRoom('+a.id+')">'+icon(a.k)+'<span>'+name(a.k)+'<em>'+roomNote(a)+'</em></span>×'+a.staff+'</button>').join('')
  }
- if(r&&!current&&!tool&&panel!=='Records')s='<h3>'+name(r.k)+'</h3><p>'+roomNote(r)+' · '+slots(r)+' staff slots · one per 4 tiles, up to 4</p>'+outfit(r)+'<hr>'+s
+ if(r&&!current&&!tool&&panel!=='Records'&&panel!=='Mission')s='<h3>'+name(r.k)+'</h3><p>'+roomNote(r)+' · '+slots(r)+' staff slots · one per 4 tiles, up to 4</p>'+outfit(r)+'<hr>'+s
  update($('paper'),s)
  let html='',q=current||block||g.jobs.find(j=>j.step>=2&&missingSite(j))||g.jobs[0]
  if(tool){
@@ -942,7 +1008,7 @@ function refresh(){
  }
  if(complete(q)&&!q.peace&&!serviceWish(q))html+=btn('Dedicate without land £40','dedicate('+q.id+')',g.cash<40)
  html+='</div>'
- }else html='<h3>'+ (g.hill&&!g.hillWon?'Hollow Hill · '+hillPeace()+' / 4':g.gardens&&!g.gardenWon?'Ashen Gardens · '+gardenPeace()+' / '+gardenGoal:g.won?'Free play · '+rested()+' at peace':'The gates are quiet')+'</h3><p>Click a memorial to revisit its story.</p>'
+ }else html='<h3>'+ (g.hill&&!g.hillWon?'Hollow Hill · '+hillPeace()+' / '+hillGoal:g.gardens&&!g.gardenWon?'Ashen Gardens · '+gardenPeace()+' / '+gardenGoal:g.won?'Free play · '+rested()+' at peace':'The gates are quiet')+'</h3><p>Click a memorial to revisit its story.</p>'
  update($('inspect'),'<div class="row"><div class="space">'+html+'</div>'+((tool||current||r)?btn('×','cancel();render()'):'')+'</div>')
 }
 function poly(f,...a){c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fill()}
