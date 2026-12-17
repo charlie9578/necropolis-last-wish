@@ -24,6 +24,7 @@ Help all eight souls reach peace. A missing tribute leaves a ghost by the memori
 - **Ledger** shows arrivals, ghosts and permanent records. A soul’s card shows only Reception and the first Communion room until Communion finishes. Then the rest of the route appears. Click a memorial to read its story.
 - **Staff** sets Communion policy. Expedient takes five seconds and usually reveals only the rite. Balanced seeks a second reading for fragmented memories if the other room has space. Thorough waits for both readings when needed. Guides cost £55 to hire.
 - **Records** tracks income, supplies, wages, operating surplus, arrivals, throughput, queues, duration, utilisation, hauntings and the share who found peace immediately. Charts cover up to twelve simulation minutes. Construction and grants are excluded. Reporting begins when you first open this version.
+- **Mission** shows chapter progress, outstanding wishes, expansion options and current demand. Select a queue to inspect the room, case or guide roster.
 - **Space** pauses, **V** changes wall visibility and **Escape** cancels construction. Drag to pan or use Shift-drag while building. Scroll to zoom. Open **?** for help or to restart.
 
 ### Building staff
@@ -52,14 +53,16 @@ Select a room to install or sell fittings in the sidebar. One furnishing slot un
 
 ### Chapter II · Ashen Gardens
 
-Blackmere welcomes a new soul every 14 simulation seconds while the séance chamber is connected and there is room. Continue playing after each objective or expand when ready. Help eight souls who choose the pyre find peace in Ashen Gardens. Allow room to extend the garden and graveyard as plots fill up. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within four steps of the individual plot.
+Blackmere welcomes the first eight souls at 14-second intervals while the séance chamber is connected and there is room. Continue playing after each objective or expand when ready. Help eight souls who choose the pyre find peace in Ashen Gardens. Allow room to extend the garden and graveyard as plots fill up. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within four steps of the individual plot.
 
-Arrival rates fluctuate and higher Renown attracts more visitors. From the moment Ashen Gardens opens, each simulation minute costs £5 per staff member including guides and £3 per non-memorial facility. The parish covers costs that would take the treasury below £50. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
+After Blackmere, demand is reviewed every 30 simulation seconds. Higher Renown, more souls at peace on the first attempt and shorter waits attract visitors. The review uses the eight most recent funerals and current queues. The interval changes by at most two seconds per review, between 6 and 24 seconds. Arrivals wait at 16 active cases.
+
+ From the moment Ashen Gardens opens, each simulation minute costs £5 per staff member including guides and £3 per non-memorial facility. The parish covers costs that would take the treasury below £50. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
 
 ### Chapter III · Hollow Hill
 
-Bring peace to four souls choosing the catacombs or mausoleum. Fragmented memories can require a séance and confession. Some wishes call for embalming or a shrine. Watch for requests for organ music, flowers or candles. If the ceremony was missed, equip a connected, staffed room of the requested type. The ghost returns automatically for an eight-second remembrance service. Each room handles one returning ghost at a time.
+Bring peace to eight souls choosing the catacombs or mausoleum. Fragmented memories can require a séance and confession. Some wishes call for embalming or a shrine. Watch for requests for organ music, flowers or candles. If the ceremony was missed, equip a connected, staffed room of the requested type. The ghost returns automatically for an eight-second remembrance service. Each room handles one returning ghost at a time.
 
-Arrivals wait at eight active cases, increasing to ten on Hollow Hill. All three districts stay open after the last objective.
+All three districts stay open after the last objective.
 
 Browser saves belong to the browser profile and origin where you played. A hosted copy cannot see the save from a locally opened file.
