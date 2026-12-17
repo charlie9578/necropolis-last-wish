@@ -1,29 +1,28 @@
 # Necropolis · Last Wish
 
-**The Second Funeral** — an Ant Tea Games management game.
+## Level 1 — Blackmere
 
-Everyone gets two funerals. The living arrange the first. The dead choose the second.
+Everyone gets two funerals. The first is for the living. The second is for the dead.
 
-Download **index.html** and open it in a desktop browser. The game, artwork and bell sounds run locally without dependencies. A separate local save keeps the earlier Blackmere prototype untouched. Returning estates open paused.
+Download **index.html** and open it in a desktop browser. The game runs offline and saves locally when storage is available. This version has its own save slot. It leaves previous prototypes' saves alone.
 
-## Your first evening
+### First shift
 
-Open the gates. Arthur McBride wants a woodland burial and a cup of tea afterwards. His graveyard already has a yew. In **Build → Rooms**, select **Tea room** and click the top-left square of the marked rectangle or drag across it. The lantern bearer handles the rest.
+Open the gates and click any gold tile to build a staffed séance chamber. Reception, the mortuary, chapel and graveyard are already open. Follow Arthur McBride through the estate.
 
-Check **Ledger** to read each person's wishes. Eleanor wants black roses within two steps of the graveyard. Choose **Build → Grounds** and plant them before her burial ends. Plan for cremation next.
+1. **Reception** records the arrival.
+2. **Séance** reveals the requested rite and, with a full reading, the personal tribute.
+3. **Mortuary** prepares the funeral.
+4. **Chapel** holds the ceremony.
+5. **Final rite** leaves a headstone in the graveyard or an urn at the crematorium. Build the crematorium when it is first requested.
 
-## Keep the gates open
+Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within two horizontal or vertical steps of the final facility counts. A single tribute can release several ghosts. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
 
-- **Rooms** provide services such as music, viewing, feasts and tea. Each soul has a different itinerary. A star indicates a preferred stop. Set how long to wait for unavailable preferred services under **Staff**. Essential stops stay in the queue.
-- **Rites** include burial, cremation, open pyres, ship funerals, catacombs and celestial departures. A quay must touch the south bank. Graveyards hold one burial per tile and catacombs hold three. Occupied memorials remain.
-- **Grounds** include paths, railings, benches, trees, lamps and roses. Drag paths to connect buildings to the gate. Gold thresholds mark doors. Tribute distance counts horizontal and vertical steps from any tile of the rite facility.
-- **Construction** starts with a 2 × 2 click or a larger drag. Inspect an idle room to move its door to an adjacent connected path or reposition its furnishing. Expand throughput with a second station and worker. Four tiles support one worker up to four workers. Sextons require no separate workstation.
-- **Guides** escort souls and return to the gate. A guide can leave a waiting soul if a facility is missing. Hire more guides in Staff. Benches reduce waiting distress nearby.
-- **Supplies** start with two coffins. Graves, cremations and vaults each consume one. Imports cost £62. A connected, staffed Coffin works makes stock automatically.
-- **Finances** settle at midnight every two real minutes at normal speed. Staff lists costs and credit options. Delays over 70 seconds reduce the fee by £35. A perfect farewell earns £45 extra.
+### Controls
 
-Help 15 souls receive every wish. The estate stays open afterwards. Fifteen authored itineraries recur with new names.
+- **Build** includes rooms, paths, tributes and demolition. Click for a staffed 2 × 2 room, or drag for a larger footprint. Doors connect to paths leading to the gate. Inspect idle rooms to move doors and furnishings or add a station. Every four tiles support another worker, up to four.
+- **Ledger** shows arrivals, ghosts and permanent records. Click a memorial to read its story.
+- **Staff** switches between full readings (13 seconds) and brief readings (5 seconds). A brief reading leaves the tribute unknown until the final rite. Staff and guides work automatically. There are no running costs.
+- **Space** pauses, **V** changes wall visibility and **Escape** cancels construction. Drag to pan or use Shift-drag while building. Scroll to zoom. Open **?** for help or to restart.
 
-## Controls
-
-Space pauses or resumes. Escape or right-click cancels placement. Drag to pan when no tool is selected, or Shift-drag. Wheel to zoom. V cycles automatic roofs, roofs up, cutaway and plan. Click a soul or its ledger entry for details. The question mark opens instructions, sound settings and reset.
+This playtest ends after eight souls. The estate stays open for browsing.
