@@ -76,10 +76,17 @@ dialog.story{text-align:center;padding:32px 35px}
 .route .past{color:#94c7ae}
 #paper .entry small{letter-spacing:1px;margin:0}
 @media(max-width:800px){#guide{max-width:calc(100% - 165px)}.route{font-size:11px;gap:3px}}
+#camera button{height:40px;white-space:nowrap}
+#camera #labels{font-size:12px}
+#guide{max-width:calc(100% - 333px)}
+.mix{display:grid;grid-template-columns:62px 1fr 43px;align-items:center;margin:17px 0;gap:9px}
+.mix input{width:100%;accent-color:#caa56a}
+.mix output{text-align:right;color:var(--gold)}
+@media(max-width:800px){#camera button{height:31px}#camera{top:41px}#guide{max-width:calc(100% - 8px);padding:5px 7px;max-height:36px;overflow:auto;line-height:1.12}}
 </style>
 <header><div class="row title"><svg viewBox="0 0 32 48" style="height:50px;width:35px" fill="none" stroke="currentColor"><path d="M16 0v48M2 16h28M8 11l8 5 8-5M9 26l7 15 7-15M16 4L2 26l14 18 14-18Z"/></svg><h1>Necropolis<small>Last Wish</small></h1></div>
 <span class="space"></span><div><small>Treasury</small><strong id="cash"></strong></div><div><small>Renown</small><strong id="rep"></strong></div><div><small>At peace</small><strong id="souls"></strong></div><div class="optional"><small>Haunting</small><strong id="lost"></strong></div><span class="space"></span><div><small id="day"></small><strong id="clock"></strong></div><span class="row" id="speed"></span><button onclick="help()">?</button></header>
-<main><div id="scene"><canvas id="world"></canvas><div id="guide"></div><div id="camera"><button id="walls" style="font-size:12px" onclick="cycle()" title="Change building view (V)">Auto</button><button onclick="zoomBy(.82)">−</button><button title="Recentre" onclick="home()">⌂</button><button onclick="zoomBy(1.22)">+</button></div><div id="inspect"></div><div id="hover"></div><div id="notice"></div></div>
+<main><div id="scene"><canvas id="world"></canvas><div id="guide"></div><div id="camera"><button id="audioButton" onclick="mixer()" title="Music and effects" aria-label="Music and effects">♫</button><button id="labels" title="Show or hide building names (L)" onclick="toggleLabels()">Names on</button><button id="walls" style="font-size:12px" onclick="cycle()" title="Change building view (V)">Auto</button><button onclick="zoomBy(.82)">−</button><button title="Recentre" onclick="home()">⌂</button><button onclick="zoomBy(1.22)">+</button></div><div id="inspect"></div><div id="hover"></div><div id="notice"></div></div>
 <aside><nav id="tabs"></nav><section id="paper"></section><footer id="summary"></footer></aside></main><dialog id="modal"></dialog>
 <script>
 const $=id=>document.getElementById(id),C=$('world'),c=C.getContext('2d')
@@ -140,16 +147,103 @@ function route(a,b){
  }
  return null
 }
-let adding=false,fixture=0,mode=0,audio=null,sound=true
-function chime(hz=220){
- if(!sound||!audio)return
- for(let n of [1,2.02,3.05,4.2]){
- let v=audio.createOscillator(),a=audio.createGain(),t0=audio.currentTime
- v.frequency.value=hz*n;v.connect(a);a.connect(audio.destination)
- a.gain.setValueAtTime(.043/n,t0);a.gain.exponentialRampToValueAtTime(.0001,t0+3/n)
- v.start();v.stop(t0+3)
+let adding=false,fixture=0,mode=0,audio=null,fxBus,musicBus
+const prefsKey='anttea.blackmere.preferences'
+let prefs={labels:true,music:36,effects:65}
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(prefsKey)||'{}'))}catch{}
+function remember(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}}
+function labelButton(){
+ $('labels').innerText=prefs.labels?'Names on':'Names off'
+ $('labels').setAttribute('aria-pressed',String(prefs.labels))
+}
+function toggleLabels(){prefs.labels=!prefs.labels;remember();labelButton()}
+function mixer(){
+ let f=k=>'<label class="mix">'+(k==='music'?'Music':'Effects')+'<input type="range" min="0" max="100" value="'+prefs[k]+'" oninput="volume(&quot;'+k+'&quot;,this.value)"><output id="'+k+'Level">'+prefs[k]+'%</output></label>'
+ show('Sound','Set either slider to zero to mute it.'+f('music')+f('effects'),btn('Test bell','enableSound();chime(220)'))
+}
+function volume(k,n){
+ prefs[k]=Number(n);remember();enableSound();applyMix();$(k+'Level').innerText=n+'%'
+}
+function applyMix(){
+ if(!audio)return
+ let now=audio.currentTime
+ fxBus.gain.setTargetAtTime(prefs.effects/100,now,.04)
+ musicBus.gain.setTargetAtTime(prefs.music/100,now,.08)
+}
+// Blackmere nocturne. Render once at playback startup, wrapping tails over the seam.
+function nocturne(ctx){
+ const rate=22050,bar=4,len=16*bar*rate,out=ctx.createBuffer(2,len,rate)
+ let L=out.getChannelData(0),R=out.getChannelData(1)
+ const tau=Math.PI*2,table=Float32Array.from({length:8192},(_,n)=>Math.sin(n*tau/8192))
+ function note(start,midi,duration,amp,pan,voice){
+ let step=440*2**((midi-69)/12)*8192/rate,phase=0,p2=0,first=Math.round(start*rate)
+ let attack=voice===2?.012:voice===1?.24:.78
+ for(let n=0;n<duration*rate;n++){
+ let u=n/rate,i=(first+n)%len
+ let env=Math.min(1,u/attack,(duration-u)/(voice===2?.6:1.1))
+ phase+=step*(1+.0016*table[(u*36500)&8191]);p2+=step*1.0026
+ let a=table[phase&8191],b=table[2*phase&8191],c=table[3*phase&8191]
+ let v=voice===2?(a+.42*table[(phase*2.01)&8191]+.14*table[(phase*4.17)&8191])*Math.exp(-1.42*u)
+ :voice===1?.68*a+.22*b+.1*c+.18*table[p2&8191]
+ :.54*a+.25*table[p2&8191]+.16*b+.08*table[(5*phase)&8191]
+ v*=amp*env
+ L[i]+=v*(1-pan);R[i]+=v*(1+pan)
  }}
-function enableSound(){try{audio??=new AudioContext();audio.resume()}catch{}}
+ const chords=[[38,53,57,64],[34,50,57,62],[41,48,57,60],[36,52,55,62],
+ [31,50,58,62],[38,53,57,60],[34,53,57,62],[33,52,56,61],
+ [38,53,57,62],[36,52,55,60],[34,50,53,60],[41,48,57,64],
+ [31,50,55,58],[34,53,57,62],[33,52,55,61],[38,50,53,57]]
+ const air=[[69,67,65],[62],[60,65],[64,62],[58,60,62],[65,64],[62],[61,64],
+ [69,72,69],[67,64],[65,62],[60],[58,62],[65,64,62],[61,57],[62]]
+ chords.forEach(([bass,...triad],m)=>{
+ let s=bar*m
+ note(s,bass,5.1,.097,-.08,0)
+ triad.forEach((v,i)=>note(s+.13*i,v,4.8,.045,(i-1)*.36,0))
+ air[m].forEach((v,i)=>note(s+[.08,2,3][i],v,[1.95,1.1,1.35][i]+(air[m].length===1?1.45:0),.082,.13,1))
+ if(m%4!==3)note(s+1.5,triad[m%3]+12,4,.054,-.38,2)
+ if(m%2===0)note(s+3,triad[1]+12,3.6,.042,.4,2)
+ })
+ for(let [data,other,d] of [[L,R,6089],[R,L,7723]]){
+ for(let i=0;i<len;i++)data[i]+=.2*other[(i+len-d)%len]+.15*data[(i+len-2*d)%len]
+ let seam=(data[0]+data[len-1])*.5
+ for(let i=0;i<600;i++)for(let n of [i,len-1-i])data[n]=seam+(data[n]-seam)*i/600
+ }
+ return out
+}
+function enableSound(){
+ try{
+ if(!audio){
+ let ctx=new AudioContext()
+ fxBus=ctx.createGain();musicBus=ctx.createGain()
+ fxBus.connect(ctx.destination);musicBus.connect(ctx.destination)
+ fxBus.gain.value=prefs.effects/100;musicBus.gain.value=0
+ audio=ctx;applyMix()
+ let melody=ctx.createBufferSource();melody.buffer=nocturne(ctx);melody.loop=true
+ melody.connect(musicBus);melody.start()
+ }
+ if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }catch{}
+}
+function tone(hz,end,dur,amp,delay=0,type='sine'){
+ if(!audio||!prefs.effects)return
+ let v=audio.createOscillator(),a=audio.createGain(),s=audio.currentTime+delay
+ v.type=type;v.frequency.setValueAtTime(hz,s);v.frequency.exponentialRampToValueAtTime(end,s+dur)
+ v.connect(a);a.connect(fxBus)
+ a.gain.setValueAtTime(.00001,s);a.gain.exponentialRampToValueAtTime(amp,s+.008);a.gain.exponentialRampToValueAtTime(.00001,s+dur)
+ v.start(s);v.stop(s+dur+.01)
+}
+function chime(hz=220){
+ for(let n of [1,2.02,3.05,4.2])tone(hz*n,hz*n,3/n,.061/n)
+}
+function cue(k){
+ if(k==='build'){tone(142,47,.32,.2,0,'triangle');tone(280,76,.17,.07,.13,'triangle')}
+ if(k==='hire'){tone(294,294,.6,.075);tone(440,440,.65,.12,.12)}
+ if(k==='dismiss'){tone(330,330,.4,.08);tone(220,220,.55,.08,.11)}
+ if(k==='arrival'){tone(132,108,.55,.065,0,'triangle');tone(165,112,.43,.07,.17,'triangle')}
+ if(k==='spirit')for(let i of [0,1,2])tone([440,523,659][i],[441,524,658][i],2,.04,.14*i)
+ if(k==='haunt'){tone(207,135,2.8,.08);tone(210,138,2.6,.05,.15)}
+ if(k==='craft'){tone(180,63,.18,.08,0,'triangle');tone(190,70,.15,.065,.13,'triangle')}
+}
 let accessible=new Set()
 function connect(){
  accessible=new Set([gate])
@@ -196,7 +290,7 @@ function nextStory(id){
 const destination=j=>j.plan.at(-1)
 const complete=j=>j.step===j.plan.length
 const outdoor=k=>k==='grave'||k==='urn'
-const available=k=>of(k).filter(r=>r.doors.length&&free(r)>0)
+const available=k=>of(k).filter(r=>workers(r)&&r.doors.length&&free(r)>0)
 function siteFor(j){
  if(complete(j))return byId(j.memorial)
  if(need(j)===destination(j)&&j.room!==null)return byId(j.room)
@@ -238,7 +332,7 @@ function provision(j){
 }
 function hireGuide(){
  if(g.cash<55)return
- g.cash-=55;g.guides++;save();refresh();notify('A new guide has joined the gatehouse')
+ g.cash-=55;g.guides++;cue('hire');save();refresh();notify('A new guide has joined the gatehouse')
 }
 
 function arrive(){
@@ -256,6 +350,7 @@ function caseStatus(j){
  if(complete(j))return j.peace?'At peace':'Haunting · needs '+name(j.w)
  let r=byId(j.room),k=need(j)
  if(r)return j.walk.length?'To '+name(k):j.left?name(k)+' · '+Math.ceil(j.left)+'s':'Queued at '+name(k)
+ if(of(k).some(r=>r.doors.length&&!r.staff&&free(r)>0)&&!available(k).length)return 'Hire a '+db[k][3].toLowerCase()+' at '+name(k)
  if(k==='urn'&&!available('urn').length)return of('urn').some(r=>r.doors.length)?'Urn waiting · build another wall':'Urn waiting · add a connected wall'
  if(!of(k).length)return 'Build '+name(k)
  if(!of(k).some(r=>r.doors.length))return 'Connect '+name(k)
@@ -277,7 +372,7 @@ function release(){
 function finish(j,r){
  r.used++;j.room=null;j.step++
  if(r.k==='seance'){
- j.known=!j.brief
+ j.known=!j.brief;cue('spirit')
  notify(j.who+' · '+name(j.k)+(j.known?' · '+name(j.w):' · tribute unknown'))
  }
  if(j.step<j.plan.length)return
@@ -291,7 +386,7 @@ function finish(j,r){
  g.cash+=j.net;g.rep=Math.max(0,Math.min(100,g.rep+(j.peace?6:-2)))
  sendBack(j);g.done.unshift(j);g.jobs.splice(g.jobs.indexOf(j),1)
  notify(j.who+(j.peace?' · at peace':' lingers · '+name(j.w)+' by '+name(r.k))+' · +£'+j.net)
- chime(j.peace?330:110);victory()
+ if(j.peace)chime(330);else cue('haunt');victory()
 }
 function sendBack(j){
  if(!j.guide)return
@@ -306,12 +401,12 @@ function advance(j,dt){
 function tick(dt){
  g.time+=dt
  for(let r of of('shop')){
- if(!r.doors.length||g.stock>=8)continue
+ if(!r.staff||!r.doors.length||g.stock>=8)continue
  r.work=(r.work||0)+dt*workers(r)
- if(r.work>=14){r.work-=14;g.stock++;g.made++}
+ if(r.work>=14){r.work-=14;g.stock++;g.made++;cue('craft')}
  }
  if(g.time>=g.next&&(g.won||g.serial<stories.length)&&g.jobs.length<14&&of('seance').some(r=>r.doors.length)){
- arrive();g.next=g.time+14
+ arrive();cue('arrival');g.next=g.time+14
  }
  for(let j of [...g.returning]){advance(j,dt);if(!j.walk.length)g.returning.splice(g.returning.indexOf(j),1)}
  for(let j of [...g.jobs]){
@@ -398,7 +493,7 @@ function build(a,b){
  if(k==='door')r.manual=i
  else if(adding){if(g.cash<45)return notify('Need £45');g.cash-=45;r.fittings.push(i)}
  else r.fittings[fixture]=i
- tool='';connect();release();save();render();return
+ tool='';cue('build');connect();release();save();render();return
  }
  if(k==='clear'){
  let r=occupant(i)
@@ -409,7 +504,7 @@ function build(a,b){
  if(isRoom(k)){g.rooms.push(room(k,i,end));selected=null;tool=''}
  else {for(let j of cells)g.tiles[j]=k;if(['lamp','yew','rose'].includes(k)){tool='';focusId=selected=null}}
  }
- connect();release();save();render()
+ cue('build');connect();release();save();render()
 }
 function show(h,s,extra=''){
  $('modal').className=''
@@ -438,7 +533,7 @@ function intro(){
 }
 function begin(){enableSound();chime(165);$('modal').close();g.opened=true;save();pace(1);pick('seance')}
 function help(){
- show('Blackmere · The first eight','Reception → Séance → Mortuary → Chapel → Final rite.<br><br>Click for a staffed 2 × 2 room or drag larger. Place it beside a path to the gate. Inspect an empty room to move its entrance or station. Demolition refunds construction in full.<br><br>Full séances reveal the rite and tribute. Brief séances reveal only the rite. Place the tribute within two steps of any tile of the graveyard or urn wall. If you miss a wish, click the ghost or its Ledger entry to help it later. Once released, a soul never needs care again. Each urn wall tile holds three urns. Click a tile repeatedly to browse its occupants. Each funeral needs one coffin. Build Coffin works or buy automatically. Hire guides under Staff.<br><br>Space pauses, V cycles Auto, Roofs, Cutaway and Plan, Esc cancels. Drag to pan and scroll to zoom. '+(stored?'Local autosave enabled.':'Storage unavailable.'),btn(sound?'Mute bells':'Enable bells','sound=!sound;enableSound();help()')+btn('Restart','restart()'))
+ show('Blackmere · The first eight','Reception → Séance → Mortuary → Chapel → Final rite.<br><br>Click for a staffed 2 × 2 room or drag larger. Place it beside a path to the gate. Inspect an empty room to move its entrance or station. Demolition refunds construction in full.<br><br>Full séances reveal the rite and tribute. Brief séances reveal only the rite. Place the tribute within two steps of any tile of the graveyard or urn wall. If you miss a wish, click the ghost or its Ledger entry to help it later. Once released, a soul never needs care again. Each urn wall tile holds three urns. Click a tile repeatedly to browse its occupants. Each funeral needs one coffin. Build Coffin works or buy automatically. Hire guides under Staff.<br><br>Space pauses, L toggles building names, V cycles Auto, Roofs, Cutaway and Plan, Esc cancels. Drag to pan and scroll to zoom. '+(stored?'Local autosave enabled.':'Storage unavailable.'),btn('Sound','mixer()')+btn('Restart','restart()'))
 }
 function cycle(){mode=(mode+1)%4;$('walls').innerText=['Auto','Roofs','Cutaway','Plan'][mode]}
 const categories=[
@@ -454,6 +549,7 @@ function render(){
  C.style.cursor=tool?'crosshair':'grab';refresh()
 }
 function roomNote(r){
+ if(!r.staff)return booked(r).length?'Closing after service':'Unstaffed'
  if(!r.doors.length)return 'Needs a path to the gate'
  if(r.k==='shop')return g.stock>=8?'Store full':Math.floor(100*(r.work||0)/14)+'% · '+g.stock+'/8 stored'
  if(outdoor(r.k))return free(r)+' / '+capacity(r)+' free · '+booked(r).length+' reserved'
@@ -461,7 +557,22 @@ function roomNote(r){
  return b+' working · '+(a.length-b)+' inbound or waiting'
 }
 function policy(q){g.quick=q;save();refresh()}
-function hire(id){let r=byId(id);if(r&&r.staff<slots(r)&&g.cash>=35){r.staff++;g.cash-=35;save();refresh()}}
+function hire(id){
+ let r=byId(id)
+ if(!r||r.staff>=slots(r)||(!outdoor(r.k)&&r.staff>=r.fittings.length)||g.cash<35)return
+ r.staff++;g.cash-=35;cue('hire');save();refresh()
+}
+function dismissWorker(id){
+ let r=byId(id)
+ if(!r||r.staff<=0)return
+ r.staff--;g.cash+=35
+ // In-progress services finish once. Release all other reservations when closed.
+ if(!r.staff)for(let j of booked(r))if(!j.left){
+ j.room=null;j.walk=[];j.travel=0;j.delay=0
+ }
+ cue('dismiss');save();refresh()
+ notify(db[r.k][3]+' dismissed · £35 returned'+(booked(r).filter(j=>j.left).length>r.staff?' · finishing current service':''))
+}
 function focusWish(id){
  let j=[...g.jobs,...g.done].find(j=>j.id===id)
  cancel();panel='Build';focusId=id;selected=j.memorial??j.room??null
@@ -510,7 +621,8 @@ function refresh(){
  html+=r.fittings.map((a,i)=>btn('Move '+fitting[r.k]+(r.fittings.length>1?' '+(i+1):''),"furnish('fit',"+i+")",busy)).join('')
  if(slots(r)>r.fittings.length)html+=btn('+ Station £45',"furnish('fit',0,true)",busy||g.cash<45)
  }
- if(r.staff<slots(r)&&(outdoor(r.k)||r.staff<r.fittings.length))html+=btn('Hire £35','hire('+r.id+')',g.cash<35)
+ html+=btn('Hire £35','hire('+r.id+')',g.cash<35||r.staff>=slots(r)||(!outdoor(r.k)&&r.staff>=r.fittings.length))
+ html+=btn('Dismiss +£35','dismissWorker('+r.id+')',!r.staff)
  html+='</div>'
  }else if(q){
  html='<h3>'+q.who+' <em> · '+q.life+'</em></h3>'
@@ -518,8 +630,11 @@ function refresh(){
  let info=q.known?'“'+q.quote+'”':q.step<2?'Awaiting Communion. The medium will reveal the next steps.':'Brief séance · personal wish unknown.'
  html+='<p>'+info+'</p><div class="row"><span class="gold">'+caseStatus(q)+'</span>'
  if(!complete(q)&&q.coffin&&need(q)!=='urn')html+='<span>Coffin · '+(q.coffin==='import'?'£30 ordered':'ready')+'</span>'
- if(complete(q))html+='<span>'+name(q.k)+' · '+(q.k==='grave'?'Plot ':'Urn ')+q.number+(q.niche!==undefined?' · niche '+(q.niche+1):'')+(q.net!==undefined?' · net £'+q.net:'')+(q.haunted&&q.peace?' · released after '+Math.floor(q.released-q.end)+'s':'')+'</span>'
+ if(complete(q))html+=btn('Manage '+name(destination(q)),'inspectRoom('+q.memorial+')')+'<span>'+name(q.k)+' · '+(q.k==='grave'?'Plot ':'Urn ')+q.number+(q.niche!==undefined?' · niche '+(q.niche+1):'')+(q.net!==undefined?' · net £'+q.net:'')+(q.haunted&&q.peace?' · released after '+Math.floor(q.released-q.end)+'s':'')+'</span>'
+ let inactive=!complete(q)&&of(need(q)).find(a=>!a.staff&&a.doors.length&&free(a)>0)
  let missing=missingSite(q)
+ if(inactive&&!available(need(q)).length)html+=btn('Manage '+name(need(q)),'inspectRoom('+inactive.id+')')
+ else
  if(missing)html+=btn('Build '+name(missing),'focusWish('+q.id+')')
  else if(q.known&&!q.peace){
  let site=siteFor(q)
@@ -576,7 +691,11 @@ function wall(side,h,lit,door=false){
  }
  rect(0,-h,29,3,'#aaa18d');rect(0,-h+3,29,2,black);rect(0,-4,29,4,'#292d34')
  if(door&&h>15){
- lancet(14,0,10,19,lit);rect(6,-18,16,18,'#563a2c');rect(13,-18,2,18,black)
+ lancet(14,0,10,19,lit)
+ rect(6,-18,16,18,'#643f2a')
+ for(let x=8;x<=20;x+=3)rect(x,-18,1,18,'#40271e')
+ rect(13,-18,2,18,black)
+ for(let y of [-15,-4]){rect(6,y,5,2,black);rect(17,y,5,2,black)}
  rect(10,-9,2,2,gold);rect(16,-9,2,2,gold)
  }else if(h>15)lancet(14,-8,7,h-25,lit)
  c.restore()
@@ -586,6 +705,21 @@ function rail(side,h=16){
  c.save();c.transform(side,.5,0,1,0,-14.5)
  for(let x=0;x<=29;x+=5){rect(x,-h,1.6,h,black);poly(black,x-1,-h+1,x+1,-h-5,x+3,-h+1)}
  rect(0,-h+3,30,2,black);rect(0,-4,30,2,black);c.restore()
+}
+// A hanging lamp and a soft pool of light cast along the path.
+function entranceLamp(x,y,u,v,attached){
+ at(x+u*.52,y+v*.52,()=>{
+ c.scale(1,.48)
+ halo(0,0,30,'#ffbc4a78');halo(0,0,16,'#ffdc8170')
+ })
+ at(x,y,()=>{
+ let height=attached?29:21
+ if(!attached){rect(-1,-height-6,2,height+6,black);oval(0,0,3,1.5,black)}
+ rect(-4,-height-5,8,11,black)
+ poly(black,-6,-height-4,0,-height-10,6,-height-4)
+ rect(-2.5,-height-3,5,7,'#ffde8e');rect(-1,-height-2,2,5,'#fff3c1')
+ halo(0,-height,22+Math.sin(t*4+x)*1.4,'#ffb94c9c')
+ })
 }
 function lamp(){
  box(0,5,4,dark);rect(-1.5,-31,3,30,black);rect(-5,-41,10,12,black);rect(-3,-40,6,9,'#ffdb8f')
@@ -766,7 +900,12 @@ function structures(i,r){
  if(mode!==3){
  c.save();if(tool||r.cells.includes(hover))c.globalAlpha=.12
  for(let s of [1,-1])if(s===1?y===Y(a):x===X(a)){
- if(outside)rail(s);else wall(s,h,!!r.staff&&!!r.doors.length)
+ let doorway=r.doors.includes(i-(s===1?N:1))
+ if(outside){if(!doorway)rail(s)}
+ else {
+ c.save();if(doorway)c.globalAlpha=1
+ wall(s,h,!!r.staff&&!!r.doors.length,doorway);c.restore()
+ }
  }
  if(i===a&&!outside){
  if(r.k==='chapel'){
@@ -781,7 +920,11 @@ function structures(i,r){
  }
  if(mode!==3)c.restore()
  let n=r.cells.indexOf(i)
- furnishing(r,i,n)
+ // Keep the threshold readable even when a saved furnishing shares its tile.
+ let rear=r.doors.find(d=>d===i-N||d===i-1)
+ if(rear!==undefined&&!outside&&mode!==3){
+ at(rear===i-N?-9:9,6,()=>furnishing(r,i,n),.72)
+ }else furnishing(r,i,n)
  if(n%4===1&&n/4<r.staff&&r.doors.length){
  let busy=booked(r).filter(j=>j.left).length>Math.floor(n/4)
  figure(6+(busy?Math.sin(t*3)*5:0),5+Math.sin(t*2+i)*1.5,1,true)
@@ -891,9 +1034,13 @@ function scenery(){
  walkUntil(Infinity)
  for(let r of g.rooms)for(let i of r.doors){
  let b=adj(i).find(z=>r.cells.includes(z))
- if(b===undefined||covered(r)&&(X(i)<X(b)||Y(i)<Y(b)))continue
+ if(b===undefined)continue
+ let rear=X(i)<X(b)||Y(i)<Y(b)
+ if(rear&&covered(r))continue
  let [x,y]=pt(i),[a,v]=pt(b)
- at((x+a)/2,(y+v)/2,()=>{tile(0,13,black);tile(-1,10,gold);glow(0,-2,14)})
+ let mounted=covered(r)||(!outdoor(r.k)&&rear&&mode!==3)
+ let side=mounted?0:9
+ entranceLamp((x+a)/2+side,(y+v)/2+side*.5*Math.sign((x-a)*(y-v)),(x-a)/2,(y-v)/2,mounted)
  }
  for(let j of g.done){
  let [x,y]=pt(j.plot)
@@ -913,11 +1060,11 @@ function scenery(){
  at(x,H*rnd(i+85),()=>{c.scale(1,.19);let a=c.createRadialGradient(0,0,0,0,0,210);a.addColorStop(0,'#b5c4c71a');a.addColorStop(1,'#82939b00');oval(0,0,210,210,a)})
  }
  for(let i=0;i<160;i++){let x=(rnd(i)*W+t*63)%W,y=(rnd(i+5)*H+t*250)%H;line(x,y,x+2,y+8,.7,'#c4d6de38')}
- for(let r of g.rooms){
+ if(prefs.labels)for(let r of g.rooms){
  let [x,y]=pt(r.cells.at(-1)),[a,b]=pt(r.cells[0]),count=booked(r).length,problem=!r.staff||!r.doors.length||free(r)<=0
  if(r.cells.includes(hover)||tool&&hover>=0&&dist(hover,r.cells.at(-1))<3)continue
  if(S<.5&&!problem&&r.id!==selected)continue
- let s=name(r.k)+(r.k==='urn'&&r.doors.length?' · '+r.used+'/'+capacity(r):r.k==='shop'&&r.doors.length?' · '+g.stock+'/8':problem?(free(r)<=0?' · full':' !'):count?' · '+count:'')
+ let s=name(r.k)+(!r.staff?' · idle':r.k==='urn'&&r.doors.length?' · '+r.used+'/'+capacity(r):r.k==='shop'&&r.doors.length?' · '+g.stock+'/8':problem?(free(r)<=0?' · full':' !'):count?' · '+count:'')
  label(ox+(x+a)*S/2,oy+(y+20)*S,s,problem?'#ff987c':r.id===selected?'#ffdf8e':'#dfd1b8')
  }
  if(hover>=0&&tool){
@@ -954,7 +1101,7 @@ C.onpointercancel=()=>drag=null
 C.onpointerleave=()=>hover=-1
 C.oncontextmenu=e=>{e.preventDefault();cancel();render()}
 C.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY>0?.9:1.11)}
-onkeydown=e=>{if($('modal').open)return;if(e.key.toLowerCase()==='v')cycle();if(e.key==='Escape'){cancel();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
+onkeydown=e=>{if($('modal').open)return;if(e.key.toLowerCase()==='l'&&!e.repeat)toggleLabels();if(e.key.toLowerCase()==='v')cycle();if(e.key==='Escape'){cancel();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
 onresize=resize;onpagehide=save
 let last=performance.now(),ui=0
 function frame(now){
@@ -963,6 +1110,6 @@ function frame(now){
  c.setTransform(C.width/W,0,0,C.height/H,0,0);scenery()
  requestAnimationFrame(frame)
 }
-resize();pace(0);render();requestAnimationFrame(frame);if(!g.opened)intro()
+labelButton();resize();pace(0);render();requestAnimationFrame(frame);if(!g.opened)intro()
 </script>
 </html>
