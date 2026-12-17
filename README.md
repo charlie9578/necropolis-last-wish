@@ -16,7 +16,7 @@ Open the gates and click any gold tile to build a staffed séance chamber. Recep
 4. **Chapel** holds a ceremony if requested.
 5. **Final rite** leads to a marked grave or cremation. After cremation the guide takes the urn to a connected wall. If all niches are reserved or occupied, the urn waits until you build more space. Place tributes beside the wall for these funerals.
 
-Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within three horizontal or vertical steps of the individual memorial counts. Guides who know the wish favour a matching vacant plot. A £40 dedication can release a ghost with a missing outdoor tribute without taking more land. Open the ghost’s Ledger card to use it. A single tribute can release several ghosts. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
+Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within three horizontal or vertical steps of the individual memorial counts. Guides who know the wish favour a matching vacant plot. A £40 dedication can release a ghost with a missing outdoor tribute without taking more land. Open the ghost’s Ledger card to use it. A single tribute can release several ghosts. While placing a tribute, dashed teal outlines show matching objects, gold outlines show the proposed range and purple marks overlap. Gold diamonds show useful placement tiles. Select a woodland wish to see the four-step yew range. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
 
 ### Controls
 
@@ -52,14 +52,14 @@ Select a room to install or sell fittings in the sidebar. One furnishing slot un
 
 ### Chapter II · Ashen Gardens
 
-Each of the first two chapters ends with a 90-second quiet spell. Keep practising indefinitely, or expand from Build when ready. You can also skip straight to the next district. Help four souls who choose the pyre. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within four steps of the individual plot.
+Blackmere welcomes a new soul every 14 simulation seconds while the séance chamber is connected and there is room. Continue playing after each objective or expand when ready. Help eight souls who choose the pyre find peace in Ashen Gardens. Allow room to extend the garden and graveyard as plots fill up. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within four steps of the individual plot.
 
-Arrival rates fluctuate and higher Renown attracts more visitors. The parish pays for the first minute after either expansion. Each subsequent simulation minute costs £5 per staff member including guides and £3 per non-memorial facility. The parish covers costs that would take the treasury below £50. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
+Arrival rates fluctuate and higher Renown attracts more visitors. From the moment Ashen Gardens opens, each simulation minute costs £5 per staff member including guides and £3 per non-memorial facility. The parish covers costs that would take the treasury below £50. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
 
 ### Chapter III · Hollow Hill
 
 Bring peace to four souls choosing the catacombs or mausoleum. Fragmented memories can require a séance and confession. Some wishes call for embalming or a shrine. Watch for requests for organ music, flowers or candles. If the ceremony was missed, equip a connected, staffed room of the requested type. The ghost returns automatically for an eight-second remembrance service. Each room handles one returning ghost at a time.
 
-The first ferry comes four simulation minutes after opening Hollow Hill, then every 210 seconds. Each brings three extra souls after a warning. Regular arrivals wait at eight active cases, increasing to ten on Hollow Hill. Ferry surges can take the estate up to 14. All three districts stay open after the last objective.
+Arrivals wait at eight active cases, increasing to ten on Hollow Hill. All three districts stay open after the last objective.
 
 Browser saves belong to the browser profile and origin where you played. A hosted copy cannot see the save from a locally opened file.
