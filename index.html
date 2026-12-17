@@ -706,19 +706,39 @@ function rail(side,h=16){
  for(let x=0;x<=29;x+=5){rect(x,-h,1.6,h,black);poly(black,x-1,-h+1,x+1,-h-5,x+3,-h+1)}
  rect(0,-h+3,30,2,black);rect(0,-4,30,2,black);c.restore()
 }
-// A hanging lamp and a soft pool of light cast along the path.
-function entranceLamp(x,y,u,v,attached){
- at(x+u*.52,y+v*.52,()=>{
- c.scale(1,.48)
- halo(0,0,30,'#ffbc4a78');halo(0,0,16,'#ffdc8170')
+// Project from the shared edge of the room and path, along the outward tile axis.
+function entranceLight(inside,path){
+ const [a,b]=pt(inside),[x,y]=pt(path)
+ const dx=x-a,dy=y-b
+ at((a+x)/2,(b+y)/2,()=>{
+  c.transform(dx,dy,-2*dy,dx/2,0,0)
+  c.beginPath();c.rect(0,-.65,1.4,1.3);c.clip()
+  c.scale(1,.68)
+  halo(.42,0,.85,'#ffae3f9c')
+  halo(.24,0,.48,'#ffe29f90')
  })
+}
+function entranceLantern(x,y){
  at(x,y,()=>{
- let height=attached?29:21
- if(!attached){rect(-1,-height-6,2,height+6,black);oval(0,0,3,1.5,black)}
- rect(-4,-height-5,8,11,black)
- poly(black,-6,-height-4,0,-height-10,6,-height-4)
- rect(-2.5,-height-3,5,7,'#ffde8e');rect(-1,-height-2,2,5,'#fff3c1')
- halo(0,-height,22+Math.sin(t*4+x)*1.4,'#ffb94c9c')
+ const h=29
+ rect(-4,-h-5,8,11,black)
+ poly(black,-6,-h-4,0,-h-10,6,-h-4)
+ rect(-2.5,-h-3,5,7,'#ffde8e');rect(-1,-h-2,2,5,'#fff3c1')
+ halo(0,-h,22+Math.sin(t*4+x)*1.4,'#ffb94c9c')
+ })
+}
+// A tall rear door may project over a different ground tile.
+let pointer=null
+function autoHover(r){
+ if(mode!==0)return false
+ if(r.cells.includes(hover)||r.doors.includes(hover))return true
+ if(!pointer)return false
+ return r.doors.some(i=>{
+  let b=adj(i).find(j=>r.cells.includes(j))
+  if(b===undefined||i>b)return false
+  let [x,y]=pt(i),[u,v]=pt(b)
+  let px=(pointer.x-ox)/S-(x+u)/2,py=(pointer.y-oy)/S-(y+v)/2
+  return Math.abs(px)<=12&&py>=-38&&py<=6
  })
 }
 function lamp(){
@@ -841,7 +861,7 @@ function covered(r){
  if(outdoor(r.k)||mode>=2||tool==='fit'||tool==='door')return false
  if(mode===1)return true
  let nearBuild=tool&&hover>=0&&r.cells.some(i=>dist(i,hover)<=2)
- return !nearBuild&&selected!==r.id&&!r.cells.includes(hover)&&!booked(r).some(j=>j.left)
+ return !nearBuild&&selected!==r.id&&!autoHover(r)&&!booked(r).some(j=>j.left)
 }
 function roof(r,h){
  let a=r.id,b=r.cells.at(-1),w=X(b)-X(a)+1,d=Y(b)-Y(a)+1
@@ -886,6 +906,8 @@ function exterior(i,r,h){
  if(x===X(a))wall(-1,h,lit,r.doors.includes(i-1))
  if(y===Y(b))at(-29,14.5,()=>wall(1,h,lit,r.doors.includes(i+N)))
  if(x===X(b))at(29,14.5,()=>wall(-1,h,lit,r.doors.includes(i+1)))
+ if(r.doors.includes(i+1)&&x===X(b))entranceLantern(14.5,7.25)
+ if(r.doors.includes(i+N)&&y===Y(b))entranceLantern(-14.5,7.25)
  if(i===b)roof(r,h)
 }
 function structures(i,r){
@@ -898,13 +920,15 @@ function structures(i,r){
  let a=r.cells[0],b=r.cells.at(-1),outside=r.k==='grave',h=r.k==='chapel'?65:42
  if(covered(r)){exterior(i,r,h);return}
  if(mode!==3){
- c.save();if(tool||r.cells.includes(hover))c.globalAlpha=.12
+ let hovering=autoHover(r)
+ c.save();if(tool||r.cells.includes(hover)||hovering)c.globalAlpha=.12
  for(let s of [1,-1])if(s===1?y===Y(a):x===X(a)){
  let doorway=r.doors.includes(i-(s===1?N:1))
+ if(doorway&&hovering)continue
  if(outside){if(!doorway)rail(s)}
  else {
  c.save();if(doorway)c.globalAlpha=1
- wall(s,h,!!r.staff&&!!r.doors.length,doorway);c.restore()
+ wall(s,h,!doorway&&!!r.staff&&!!r.doors.length,doorway);c.restore()
  }
  }
  if(i===a&&!outside){
@@ -922,7 +946,7 @@ function structures(i,r){
  let n=r.cells.indexOf(i)
  // Keep the threshold readable even when a saved furnishing shares its tile.
  let rear=r.doors.find(d=>d===i-N||d===i-1)
- if(rear!==undefined&&!outside&&mode!==3){
+ if(rear!==undefined&&!outside&&mode!==3&&!autoHover(r)){
  at(rear===i-N?-9:9,6,()=>furnishing(r,i,n),.72)
  }else furnishing(r,i,n)
  if(n%4===1&&n/4<r.staff&&r.doors.length){
@@ -1019,6 +1043,11 @@ function scenery(){
  if((suitable||hints.includes(i)&&(!tool||tool===(first?'seance':'kiln')))&&!cells.has(i)&&!g.tiles[i]){tile(0,28,'#edcc82');tile(0,25,'#656443')}
  if(tool==='door'&&byId(selected).edges.includes(i))tile(0,25,'#8fe6b9')
  })
+ // Light belongs to the ground, below walkers, furniture and exterior walls.
+ for(let r of g.rooms)for(let i of r.doors){
+  let b=adj(i).find(j=>r.cells.includes(j))
+  if(b!==undefined)entranceLight(b,i)
+ }
  // Draw path users behind any buildings nearer to the viewer.
  let walkers=[...g.returning,...g.jobs.filter(j=>!j.left)].sort((a,b)=>locationOf(b)[1]-locationOf(a)[1])
  function walkUntil(y){
@@ -1032,16 +1061,6 @@ function scenery(){
  at(...pt(i),()=>structures(i,cells.get(i)))
  }
  walkUntil(Infinity)
- for(let r of g.rooms)for(let i of r.doors){
- let b=adj(i).find(z=>r.cells.includes(z))
- if(b===undefined)continue
- let rear=X(i)<X(b)||Y(i)<Y(b)
- if(rear&&covered(r))continue
- let [x,y]=pt(i),[a,v]=pt(b)
- let mounted=covered(r)||(!outdoor(r.k)&&rear&&mode!==3)
- let side=mounted?0:9
- entranceLamp((x+a)/2+side,(y+v)/2+side*.5*Math.sign((x-a)*(y-v)),(x-a)/2,(y-v)/2,mounted)
- }
  for(let j of g.done){
  let [x,y]=pt(j.plot)
  if(j.k==='kiln'&&destination(j)==='kiln'&&!covered(byId(j.memorial)))at(x+10,y+5,()=>{oval(0,0,7,3,black);oval(0,-7,5,7,'#c4ad81');rect(-4,-14,8,3,brass);rect(-3,-4,6,4,brass)})
@@ -1082,7 +1101,7 @@ C.onpointerdown=e=>{
  C.setPointerCapture(e.pointerId)
 }
 C.onpointermove=e=>{
- hover=hit(e)
+ pointer={x:e.offsetX,y:e.offsetY};hover=hit(e)
  if(!drag)return
  let u=e.clientX-drag.x,v=e.clientY-drag.y
  if(drag.pan&&Math.hypot(u,v)>4){dx=drag.dx+u;dy=drag.dy+v;drag.moved=true;view()}
@@ -1095,10 +1114,10 @@ C.onpointerup=e=>{
  let soul=!tool&&g.jobs.find(j=>{if(j.left&&covered(byId(j.room)))return false;let [x,y]=locationOf(j);return Math.hypot((e.offsetX-ox)/S-x,(e.offsetY-oy)/S-y+12)<17})
  if(soul)inspectJob(soul.id);else build(a,b)
  }
- if(e.pointerType==='touch')hover=-1
+ if(e.pointerType==='touch'){hover=-1;pointer=null}
 }
 C.onpointercancel=()=>drag=null
-C.onpointerleave=()=>hover=-1
+C.onpointerleave=()=>{hover=-1;pointer=null}
 C.oncontextmenu=e=>{e.preventDefault();cancel();render()}
 C.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY>0?.9:1.11)}
 onkeydown=e=>{if($('modal').open)return;if(e.key.toLowerCase()==='l'&&!e.repeat)toggleLabels();if(e.key.toLowerCase()==='v')cycle();if(e.key==='Escape'){cancel();render()}if(e.code==='Space'){e.preventDefault();pace(speed?0:1)}}
