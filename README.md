@@ -16,7 +16,7 @@ Open the gates and click any gold tile to build a staffed séance chamber. Recep
 4. **Chapel** holds a ceremony if requested.
 5. **Final rite** leads to a marked grave or cremation. After cremation the guide takes the urn to a connected wall. If all niches are reserved or occupied, the urn waits until you build more space. Place tributes beside the wall for these funerals.
 
-Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within two horizontal or vertical steps of the individual memorial counts. Guides who know the wish favour a matching vacant plot. A private dedication is available for a boxed-in memorial. A single tribute can release several ghosts. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
+Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within three horizontal or vertical steps of the individual memorial counts. Guides who know the wish favour a matching vacant plot. A £40 dedication can release a ghost with a missing outdoor tribute without taking more land. Open the ghost’s Ledger card to use it. A single tribute can release several ghosts. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
 
 ### Controls
 
@@ -52,14 +52,14 @@ Select a room to install or sell fittings in the sidebar. One furnishing slot un
 
 ### Chapter II · Ashen Gardens
 
-After eight souls find peace, expand immediately or return to Build later. Help four souls who choose the pyre. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within three steps of the individual plot.
+Each of the first two chapters ends with a 90-second quiet spell. Keep practising indefinitely, or expand from Build when ready. You can also skip straight to the next district. Help four souls who choose the pyre. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within four steps of the individual plot.
 
-Arrival rates fluctuate and higher Renown attracts more visitors. Each simulation minute costs £2 per staff member including guides and £1 per non-memorial facility. The parish covers costs that would take the treasury below £100. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
+Arrival rates fluctuate and higher Renown attracts more visitors. The parish pays for the first minute after either expansion. Each subsequent simulation minute costs £5 per staff member including guides and £3 per non-memorial facility. The parish covers costs that would take the treasury below £50. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
 
 ### Chapter III · Hollow Hill
 
 Bring peace to four souls choosing the catacombs or mausoleum. Fragmented memories can require a séance and confession. Some wishes call for embalming or a shrine. Watch for requests for organ music, flowers or candles. If the ceremony was missed, equip a connected, staffed room of the requested type. The ghost returns automatically for an eight-second remembrance service. Each room handles one returning ghost at a time.
 
-A ferry brings three extra souls after a warning. New arrivals wait when the estate has 14 active cases. All three districts stay open after the last objective.
+The first ferry comes four simulation minutes after opening Hollow Hill, then every 210 seconds. Each brings three extra souls after a warning. Regular arrivals wait at eight active cases, increasing to ten on Hollow Hill. Ferry surges can take the estate up to 14. All three districts stay open after the last objective.
 
 Browser saves belong to the browser profile and origin where you played. A hosted copy cannot see the save from a locally opened file.
