@@ -25,6 +25,16 @@ Help all eight souls reach peace. A missing tribute leaves a ghost by the memori
 - **Staff** switches between full readings (13 seconds) and brief readings (5 seconds). A brief reading leaves the tribute unknown until the final rite. Hire additional guides for £55 each. Staff and guides work automatically without recurring wages.
 - **Space** pauses, **V** changes wall visibility and **Escape** cancels construction. Drag to pan or use Shift-drag while building. Scroll to zoom. Open **?** for help or to restart.
 
+### Building staff
+
+Select a building or use its entry under **Staff**. **Dismiss** returns £35, including for the first worker. Rehiring costs £35. Staff finish services already in progress. When the last worker leaves, the facility stops taking bookings and queued souls look for another staffed facility. A larger room may need another station before it can hire an extra worker. To manage an occupied memorial site, open its record and choose **Manage**.
+
+### Sound and display
+
+- Click **♫** to set music and effects separately. Move a slider to zero to mute it. The original 64-second score loops independently of simulation speed. Audio starts after opening the gates or resuming a saved game.
+- Press **L** or click **Names on/off** to toggle building labels. The Ledger and room inspector stay available. Preferences are stored locally when browser storage is available.
+- Lanterns mark entrances and cast light onto the path. The cutaway view also reveals doors on the rear walls.
+
 ### Architecture
 
 Press **V** or use the view button to cycle through four views. **Auto** opens occupied rooms and rooms you hover over or inspect. **Roofs** keeps full exteriors visible during services. **Cutaway** reveals interiors and **Plan** hides walls. Door and furnishing edits temporarily expose the interior.
