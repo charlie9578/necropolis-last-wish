@@ -1,6 +1,6 @@
 # Necropolis · Last Wish
 
-## Level 1 — Blackmere
+## Blackmere, Ashen Gardens and Hollow Hill
 
 Everyone gets two funerals. The first is for the living. The second is for the dead.
 
@@ -13,16 +13,17 @@ Open the gates and click any gold tile to build a staffed séance chamber. Recep
 1. **Reception** records the arrival.
 2. **Séance** reveals the requested rite and, with a full reading, the personal tribute.
 3. **Mortuary** prepares the funeral and uses one coffin for either rite.
-4. **Chapel** holds the ceremony.
+4. **Chapel** holds a ceremony if requested.
 5. **Final rite** leads to a marked grave or cremation. After cremation the guide takes the urn to a connected wall. If all niches are reserved or occupied, the urn waits until you build more space. Place tributes beside the wall for these funerals.
 
-Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within two horizontal or vertical steps of the final facility counts. A single tribute can release several ghosts. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
+Help all eight souls reach peace. A missing tribute leaves a ghost by the memorial. Select it on the map or in the Ledger, then place the requested roses, lamp or yew on a highlighted tile. Any tile within two horizontal or vertical steps of the individual memorial counts. Guides who know the wish favour a matching vacant plot. A private dedication is available for a boxed-in memorial. A single tribute can release several ghosts. Once a soul is at peace, it remains so even if the tribute is moved. Memorials stay and need no maintenance.
 
 ### Controls
 
 - **Build** has three tabs. Rooms covers reception through the chapel. Rites offers graveyards, crematoria and urn walls. Grounds includes paths, tributes and demolition. Click for a staffed 2 × 2 room, or drag for a larger footprint. Doors connect to paths leading to the gate. Inspect idle rooms to move doors and furnishings or add a station. Every four tiles support another worker, up to four.
-- **Ledger** shows arrivals, ghosts and permanent records. A soul’s card shows only Reception and the Séance chamber until Communion finishes. Then the rest of the route appears. Click a memorial to read its story.
-- **Staff** switches between full readings (13 seconds) and brief readings (5 seconds). A brief reading leaves the tribute unknown until the final rite. Hire additional guides for £55 each. Staff and guides work automatically without recurring wages.
+- **Ledger** shows arrivals, ghosts and permanent records. A soul’s card shows only Reception and the first Communion room until Communion finishes. Then the rest of the route appears. Click a memorial to read its story.
+- **Staff** sets Communion policy. Expedient takes five seconds and usually reveals only the rite. Balanced seeks a second reading for fragmented memories if the other room has space. Thorough waits for both readings when needed. Guides cost £55 to hire.
+- **Records** tracks income, supplies, wages, operating surplus, arrivals, throughput, queues, duration, utilisation, hauntings and the share who found peace immediately. Charts cover up to twelve simulation minutes. Construction and grants are excluded. Reporting begins when you first open this version.
 - **Space** pauses, **V** changes wall visibility and **Escape** cancels construction. Drag to pan or use Shift-drag while building. Scroll to zoom. Open **?** for help or to restart.
 
 ### Building staff
@@ -45,6 +46,20 @@ The estate starts with two coffins. When stock runs out, the mortuary automatica
 
 The starter wall holds six urns. Choose **Rites → Urn wall** and click for two tiles or drag a straight line. Each tile costs £30 and holds three urns. Click the same tile repeatedly to browse its records. Occupied walls and graveyards are permanent.
 
-### Free play
+### Furniture and room size
 
-After the first eight souls reach peace, choose **Continue building**. Ten simulation seconds later new arrivals begin, then one every 14 seconds while a séance chamber is connected. Arrivals pause at 14 active cases and resume when the queue clears. The estate keeps its existing boundaries, buildings and memorials.
+Select a room to install or sell fittings in the sidebar. One furnishing slot unlocks per three tiles, up to four. A 2 × 2 room has one slot, a 3 × 3 room has three. Stations and staff capacity are separate. Crystal balls help brief readings, books speed up Communion, and instrument and sorting cabinets shorten preparation and reception. A candelabra adds £5 to a successful funeral when used during the ceremony.
+
+### Chapter II · Ashen Gardens
+
+After eight souls find peace, expand immediately or return to Build later. Help four souls who choose the pyre. Ashes from either fire rite can go to an urn wall or a memorial garden. Look for benches, angels and requests for woodland shade, which needs two yews within three steps of the individual plot.
+
+Arrival rates fluctuate and higher Renown attracts more visitors. Each simulation minute costs £2 per staff member including guides and £1 per non-memorial facility. The parish covers costs that would take the treasury below £100. You can still spend that reserve on construction. Permanent memorials have no maintenance bill.
+
+### Chapter III · Hollow Hill
+
+Bring peace to four souls choosing the catacombs or mausoleum. Fragmented memories can require a séance and confession. Some wishes call for embalming or a shrine. Watch for requests for organ music, flowers or candles. If the ceremony was missed, equip a connected, staffed room of the requested type. The ghost returns automatically for an eight-second remembrance service. Each room handles one returning ghost at a time.
+
+A ferry brings three extra souls after a warning. New arrivals wait when the estate has 14 active cases. All three districts stay open after the last objective.
+
+Browser saves belong to the browser profile and origin where you played. A hosted copy cannot see the save from a locally opened file.
