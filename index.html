@@ -100,6 +100,9 @@ const db={
  desk:['Reception',80,5,'Registrar','Records every arrival','M3 21V8l9-6 9 6v13H3M9 21V11h6v10M6 9h12'],
  morgue:['Mortuary',120,10,'Mortician','Prepare the deceased','M8 2h8l4 6-4 14H8L4 8ZM12 6v9m-3-6h6'],
  chapel:['Chapel',145,13,'Celebrant','Conducts the service','M3 22V12l9-6 9 6v10ZM12 1v6M9 3h6M9 22v-6a3 3 0 016 0v6'],
+ florist:['Florist',90,8,'Florist','Wreaths for the pyre','M12 22V10M4 13Q12 13 12 20M20 13Q12 13 12 20M12 11Q2 10 7 5Q12 -3 17 5Q22 10 12 11Z'],
+ pyre:['Funeral Pyre',140,16,'Firekeeper','Open-air funeral','M3 22L21 17M3 17L21 22M12 16Q2 14 9 5L10 10L14 1Q25 16 12 16Z'],
+ garden:['Memorial Garden',60,7,'Gardener','One scattering per tile','M2 21H22M12 21V5M12 14Q2 14 3 5Q12 5 12 14M12 10Q22 10 21 2Q12 2 12 10'],
  grave:['Graveyard',45,8,'Sexton','One burial per tile','M5 21V9a7 7 0 0114 0v12M2 21h20M12 7v9m-3-6h6'],
  kiln:['Crematorium',210,15,'Keeper','Cremation & urns','M12 2Q23 12 19 18Q12 26 5 18Q2 12 8 8l1 6ZM12 15l-2 5h4Z'],
  path:['Flagstones',4,0,'','Drag a connected path','M2 15l8-4 8 4-8 5Zm6-7 6-3 6 3-6 3Z'],
@@ -109,20 +112,28 @@ const db={
  clear:['Demolish',0,0,'','Recover the full cost','M4 20l11-11M12 5l7 7 3-3-7-7ZM2 22l5-1-4-4Z']
 }
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="'+db[k][5]+'"/></svg>'
-const N=19,P=(x,y)=>x+N*y,X=i=>i%N,Y=i=>Math.floor(i/N),all=Array.from({length:N*N},(_,i)=>i),gate=P(9,18)
+const N=19,P=(x,y)=>x+N*y,X=i=>i%N,Y=i=>Math.floor(i/N),gate=P(9,18)
+let rows=N,all=[],order=[]
+function setBounds(expanded){
+ rows=expanded?28:N
+ all=Array.from({length:rows*N},(_,i)=>i)
+ order=all.slice().sort((a,b)=>X(a)+Y(a)-X(b)-Y(b))
+}
+setBounds(false)
 const dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))
-const adj=i=>[i-N,i-1,i+1,i+N].filter(j=>j>=0&&j<N*N&&dist(i,j)===1)
+const adj=i=>[i-N,i-1,i+1,i+N].filter(j=>j>=0&&j<N*rows&&dist(i,j)===1)
 function area(a,b){return all.filter(i=>(X(i)-X(a))*(X(i)-X(b))<=0&&(Y(i)-Y(a))*(Y(i)-Y(b))<=0)}
 const isRoom=k=>db[k]?.[2]>0
 const name=k=>db[k][0]
 function price(k,n){if(k==='urn')return n*30;return db[k][1]+(isRoom(k)?(n-4)*(k==='grave'?8:14):0)}
 const key='anttea.blackmere.firstbell.4'
-const fitting={shop:'workbench',desk:'desk',seance:'spirit table',morgue:'bier',chapel:'altar',kiln:'furnace'}
+const fitting={florist:"wreath bench",shop:'workbench',desk:'desk',seance:'spirit table',morgue:'bier',chapel:'altar',kiln:'furnace'}
 function room(k,a,b){
  let cells=area(a,b)
  return {k,cells,id:cells[0],staff:1,used:0,manual:null,fittings:[cells[Math.floor((X(b)-X(a))/2)]]}
 }
 function fresh(){
+ setBounds(false)
  let tiles={[P(12,11)]:"path"}
  for(let i of all){
  let x=X(i),y=Y(i)
@@ -133,6 +144,7 @@ function fresh(){
 }
 let g=fresh(),stored=true
 try{g=JSON.parse(localStorage.getItem(key))||g}catch{stored=false}
+setBounds(g.gardens)
 let speed=0,tool='',panel='Build',selected=null,hover=-1,drag=null,t=0,timer,focusId=null
 const byId=id=>g.rooms.find(r=>r.id===id),occupant=i=>g.rooms.find(r=>r.cells.includes(i))
 const of=k=>g.rooms.filter(r=>r.k===k),onPath=i=>g.tiles[i]==='path'
@@ -256,7 +268,7 @@ function connect(){
  }
 }
 const beside=(r,k)=>r.cells.some(i=>all.some(j=>g.tiles[j]===k&&dist(i,j)<=2))
-const capacity=r=>r.k==='grave'?r.cells.length:r.k==='urn'?3*r.cells.length:Infinity
+const capacity=r=>['grave','garden'].includes(r.k)?r.cells.length:r.k==='urn'?3*r.cells.length:Infinity
 const slots=r=>Math.min(4,Math.max(1,Math.floor(r.cells.length/4)))
 const booked=r=>g.jobs.filter(j=>j.room===r.id),free=r=>capacity(r)-r.used-booked(r).length
 const workers=r=>Math.min(r.staff,outdoor(r.k)?slots(r):r.fittings.length)
@@ -274,7 +286,15 @@ const stories=[
 const haunts=()=>g.done.filter(j=>!j.peace)
 // The first eight stories are fixed. Later arrivals are assembled from
 // independent name, life and tribute lists, then stored with the memorial.
+const ashStories=[
+ ['Effie Moss','Perth · 1861–1923','pyre','rose','I spent forty years judging roses. For once, let the black ones win.'],
+ ['Thomas Wick','Leith · 1772–1820','pyre','lamp','Keep a lamp by my ashes. I promised the night watch I’d cover Thursday.'],
+ ['Jean Rowan','Stirling · 1901–1982','pyre','yew','Scatter me beneath a yew. I want to hear the blackbirds again.'],
+ ['Iona March','Skye · 1820–1899','pyre','rose','A black rose in the garden, please. My first funeral was all beige.']
+]
 function nextStory(id){
+ let offset=id-g.gardenStart
+ if(g.gardens&&offset>=0&&offset%2===0&&offset<8)return ashStories[offset/2]
  if(id<stories.length)return stories[id]
  const first=['Clara','Samuel','Vera','Malcolm','Ewan','Florence','Agnes','Pip','Rowan','Ivy','Margaret','Alexander','John','Miriam','Alex','Dorothy','Tom','Ethel','Hamish']
  const last=['Bell','Cairns','Finch','Hart','Black','Ash','North','Wood','Morrow','MacLeod','Bridge','Dunn','Singh','Vale','Kerr','Grant','West']
@@ -285,11 +305,11 @@ function nextStory(id){
  ['yew','I long to hear the wind in the branches again.','Let me rest beside an evergreen.']
  ]
  let n=id-stories.length, born=1300+(n*113+469)%615,[w,a,b]=wishes[Math.floor(rnd(id+52)*3)]
- return [first[n*7%first.length]+' '+last[n*5%last.length],cities[n*7%10]+' · '+born+'–'+(born+35+(n*19)%59),n%5<2?'kiln':'grave',w,n%2?a:b]
+ return [first[n*7%first.length]+' '+last[n*5%last.length],cities[n*7%10]+' · '+born+'–'+(born+35+(n*19)%59),g.gardens&&offset>=8&&offset%3===0?'pyre':n%5<2?'kiln':'grave',w,n%2?a:b]
 }
 const destination=j=>j.plan.at(-1)
 const complete=j=>j.step===j.plan.length
-const outdoor=k=>k==='grave'||k==='urn'
+const outdoor=k=>['grave','urn','garden','pyre'].includes(k)
 const available=k=>of(k).filter(r=>workers(r)&&r.doors.length&&free(r)>0)
 function siteFor(j){
  if(complete(j))return byId(j.memorial)
@@ -299,6 +319,7 @@ function siteFor(j){
 }
 function missingSite(j){
  if(j.step<2||complete(j))return null
+ if(j.k==='pyre')for(let k of j.plan.slice(j.step,-1))if(!of(k).length)return k
  if(j.k==='kiln'&&j.step<=4&&!of('kiln').length)return 'kiln'
  return siteFor(j)?null:destination(j)
 }
@@ -337,7 +358,7 @@ function hireGuide(){
 
 function arrive(){
  let id=g.serial++,[who,life,k,w,quote]=nextStory(id)
- g.jobs.push({id,who,life,k,w,quote,plan:['desk','seance','morgue','chapel',k,...(k==='kiln'?['urn']:[])],at:gate,step:0,room:null,walk:[],travel:0,left:0,delay:0,guide:false,known:false})
+ g.jobs.push({id,who,life,k,w,quote,plan:k==='pyre'?['desk','seance','morgue','florist','pyre','garden']:['desk','seance','morgue','chapel',k,...(k==='kiln'?['urn']:[])],at:gate,step:0,room:null,walk:[],travel:0,left:0,delay:0,guide:false,known:false})
 }
 const need=j=>j.plan[j.step]
 function choices(j){
@@ -357,12 +378,27 @@ function caseStatus(j){
  if(!choices(j).length)return name(k)+' full'
  return j.guide?'Ready':'Waiting for guide'
 }
+const gardenPeace=()=>g.done.filter(j=>j.k==='pyre'&&j.peace).length
+function openGardens(){
+ if(!g.won||g.gardens)return
+ g.gardens=true;g.gardenStart=g.serial;g.cash+=350
+ setBounds(true)
+ for(let y=19;y<=25;y++)g.tiles[P(9,y)]='path'
+ for(let x=3;x<=15;x++)g.tiles[P(x,22)]='path'
+ for(let [x,y] of [[1,20],[2,20],[16,26],[17,25],[2,26],[18,20]])g.tiles[P(x,y)]='yew'
+ connect();home();group=0;changePanel(0);pace(0);save();chime(220)
+ show('II · The Ashen Gardens','Beyond the gate, the old orchard is open again. A bequest of £350 will cover three new facilities.<br><br>Help four souls find peace. After the mortuary, they visit the Florist for a wreath, then the Funeral Pyre instead of the chapel. Scatter their ashes in a Memorial Garden.<br><br>Choose each facility to see a suggested plot along the new avenue. Place personal tributes near the garden. Resume with 1×.',btn('Choose Florist',"$(&quot;modal&quot;).close();pick('florist')"))
+}
 function victory(){
+ if(g.gardens&&!g.gardenWon&&gardenPeace()>=4){
+ g.gardenWon=true;save();chime(440)
+ show('The orchard remembers','Four souls have found peace in the Ashen Gardens. Their names remain among the flowers. Both districts will keep welcoming new arrivals.')
+ }
  if(!g.won&&rested()===stories.length){
  g.won=true;g.next=g.time+10;save();chime(392)
  let count=g.done.filter(j=>j.haunted).length
- show('Eight names in the book','Every soul is at peace. '+(count?count+' of the eight stayed behind until you fulfilled their wishes.':'You fulfilled every wish before the last rite.')+'<br><br>Their memorials remain. New souls will arrive in ten seconds. Keep building for as long as you like.','<button onclick="restart()">Restart</button>')
- $('modal').querySelector('button').textContent='Continue building'
+ show('Eight names in the book','Every soul is at peace. '+(count?count+' of the eight stayed behind until you fulfilled their wishes.':'You fulfilled every wish before the last rite.')+'<br><br>Their memorials remain. Open the Ashen Gardens now, or stay in Blackmere and expand later from Build.',btn('Open Ashen Gardens','openGardens()'))
+ $('modal').querySelector('button').textContent='Stay in Blackmere'
  }}
 function release(){
  let freed=haunts().filter(j=>beside(byId(j.memorial),j.w))
@@ -428,6 +464,10 @@ function tick(dt){
 upgradeEstate();connect();if(!g.serial)arrive()
 function suggested(k){
  if(of(k).length)return []
+ if(g.gardens&&['florist','pyre','garden'].includes(k)){
+ let x={florist:6,pyre:10,garden:14}[k],cells=area(P(x,20),P(x+1,21))
+ return cells.some(i=>occupant(i)||g.tiles[i])||!cells.some(i=>adj(i).some(j=>accessible.has(j)))?[]:cells
+ }
  let cells=k==='seance'?area(P(6,9),P(7,10)):k==='kiln'?area(P(10,13),P(11,14)):[]
  return cells.some(i=>occupant(i)||g.tiles[i])?[]:cells
 }
@@ -438,7 +478,7 @@ function shape(a,b,k){
  }
  if(a===b&&suggested(k).includes(a))return suggested(k)
  if(isRoom(k)){
- if(a===b){let x=X(a),y=Y(a);b=P(x+(x===18?-1:1),y+(y===18?-1:1))}
+ if(a===b){let x=X(a),y=Y(a);b=P(x+(x===18?-1:1),y+(y===rows-1?-1:1))}
  return area(a,b)
  }
  if(k==='path'){
@@ -515,7 +555,7 @@ function restart(){show('Abandon Blackmere?','Starting again replaces this estat
 function pace(n){if(n)enableSound();speed=n;$('speed').innerHTML=[0,1,3].map(i=>'<button class="'+(speed===i?'active':'')+'" onclick="pace('+i+')">'+(i?i+'×':'Ⅱ')+'</button>').join('');refresh()}
 function cancel(){tool='';selected=focusId=null;drag=null;hover=-1;$('hover').innerHTML=''}
 function changePanel(i){panel=['Build','Ledger','Staff'][i];cancel();$('paper').scrollTop=0;render()}
-function pick(k){group=categories.findIndex(([,keys])=>keys.includes(k));let prev=tool;cancel();tool=prev===k?'':k;render()}
+function pick(k){group=categories().findIndex(([,keys])=>keys.includes(k));let prev=tool;cancel();tool=prev===k?'':k;render()}
 function inspectRoom(id){cancel();selected=id;render()}
 function inspectJob(id){cancel();focusId=id;let j=g.jobs.find(j=>j.id===id)||g.done.find(j=>j.id===id);selected=j.room??j.memorial??null;render()}
 function priority(id){let i=g.jobs.findIndex(j=>j.id===id);if(i>=0)g.jobs.unshift(g.jobs.splice(i,1)[0]);render()}
@@ -533,12 +573,12 @@ function intro(){
 }
 function begin(){enableSound();chime(165);$('modal').close();g.opened=true;save();pace(1);pick('seance')}
 function help(){
- show('Blackmere · The first eight','Reception → Séance → Mortuary → Chapel → Final rite.<br><br>Click for a staffed 2 × 2 room or drag larger. Place it beside a path to the gate. Inspect an empty room to move its entrance or station. Demolition refunds construction in full.<br><br>Full séances reveal the rite and tribute. Brief séances reveal only the rite. Place the tribute within two steps of any tile of the graveyard or urn wall. If you miss a wish, click the ghost or its Ledger entry to help it later. Once released, a soul never needs care again. Each urn wall tile holds three urns. Click a tile repeatedly to browse its occupants. Each funeral needs one coffin. Build Coffin works or buy automatically. Hire guides under Staff.<br><br>Space pauses, L toggles building names, V cycles Auto, Roofs, Cutaway and Plan, Esc cancels. Drag to pan and scroll to zoom. '+(stored?'Local autosave enabled.':'Storage unavailable.'),btn('Sound','mixer()')+btn('Restart','restart()'))
+ show(g.gardens?'Blackmere · Ashen Gardens':'Blackmere · The first eight',(g.gardens?'For a pyre funeral, follow the mortuary with Florist → Funeral Pyre → Memorial Garden. Place tributes near the garden. Help four such souls find peace.<br><br>':'')+'Reception → Séance → Mortuary → Chapel → Final rite.<br><br>Click for a staffed 2 × 2 room or drag larger. Place it beside a path to the gate. Inspect an empty room to move its entrance or station. Demolition refunds construction in full.<br><br>Full séances reveal the rite and tribute. Brief séances reveal only the rite. Place the tribute within two steps of any tile of the graveyard or urn wall. If you miss a wish, click the ghost or its Ledger entry to help it later. Once released, a soul never needs care again. Each urn wall tile holds three urns. Click a tile repeatedly to browse its occupants. Each funeral needs one coffin. Build Coffin works or buy automatically. Hire guides under Staff.<br><br>Space pauses, L toggles building names, V cycles Auto, Roofs, Cutaway and Plan, Esc cancels. Drag to pan and scroll to zoom. '+(stored?'Local autosave enabled.':'Storage unavailable.'),btn('Sound','mixer()')+btn('Restart','restart()'))
 }
 function cycle(){mode=(mode+1)%4;$('walls').innerText=['Auto','Roofs','Cutaway','Plan'][mode]}
-const categories=[
- ['Rooms',['desk','seance','morgue','chapel','shop']],
- ['Rites',['grave','kiln','urn']],
+const categories=()=>[
+ ['Rooms',['desk','seance','morgue','chapel','shop',...(g.gardens?['florist']:[])]],
+ ['Rites',['grave','kiln','urn',...(g.gardens?['pyre','garden']:[])]],
  ['Grounds',['path','rose','lamp','yew','clear']]
 ]
 let group=0
@@ -552,7 +592,7 @@ function roomNote(r){
  if(!r.staff)return booked(r).length?'Closing after service':'Unstaffed'
  if(!r.doors.length)return 'Needs a path to the gate'
  if(r.k==='shop')return g.stock>=8?'Store full':Math.floor(100*(r.work||0)/14)+'% · '+g.stock+'/8 stored'
- if(outdoor(r.k))return free(r)+' / '+capacity(r)+' free · '+booked(r).length+' reserved'
+ if(Number.isFinite(capacity(r)))return free(r)+' / '+capacity(r)+' free · '+booked(r).length+' reserved'
  let a=booked(r),b=a.filter(j=>j.left).length
  return b+' working · '+(a.length-b)+' inbound or waiting'
 }
@@ -576,7 +616,7 @@ function dismissWorker(id){
 function focusWish(id){
  let j=[...g.jobs,...g.done].find(j=>j.id===id)
  cancel();panel='Build';focusId=id;selected=j.memorial??j.room??null
- tool=missingSite(j)||j.w;group=isRoom(tool)?1:2;$('paper').scrollTop=0
+ tool=missingSite(j)||j.w;group=categories().findIndex(([,keys])=>keys.includes(tool));$('paper').scrollTop=0
  home();render()
 }
 function targetRoom(){
@@ -591,17 +631,19 @@ function refresh(){
  let ghosts=haunts(),block=g.jobs.find(j=>j.room===null&&!choices(j).length)
  let current=[...g.jobs,...g.done].find(j=>j.id===focusId),r=byId(selected)
  $('cash').innerText='£'+g.cash;$('rep').innerText=g.rep;$('souls').innerText=rested()+(g.won?'':' / 8');$('lost').innerText=ghosts.length
- $('day').innerText=g.won?'Free play':'Level 1';$('clock').innerText=Math.floor(g.time/60)+':'+String(Math.floor(g.time%60)).padStart(2,'0')
+ $('day').innerText=g.gardens&&!g.gardenWon?'Level 2':g.won?'Free play':'Level 1';$('clock').innerText=Math.floor(g.time/60)+':'+String(Math.floor(g.time%60)).padStart(2,'0')
  $('summary').innerHTML='<span>'+g.jobs.length+' on site</span><span>'+ghosts.length+' haunting</span><span>'+(speed?'Gates open':'Paused')+'</span>'
  let offline=g.rooms.find(a=>!a.doors.length)
  let message=!of('seance').length?(suggested('seance').length?'Place the séance chamber on the gold tiles':'Build a séance chamber by a path'):offline?'Connect '+name(offline.k)+' to the gate':block?caseStatus(block)+' for '+block.who:!speed?'Paused · select 1× to resume':ghosts.length?'Select a ghost to fulfil its wish':'Blackmere · '+g.serial+(g.won?' arrivals':' of 8 arrived')
  $('guide').innerHTML='<b>✦</b>'+message
  let s=''
  if(panel==='Build'){
- s+='<div class="row jump">'+categories.map(([label],n)=>'<button class="'+(group===n?'active':'')+'" onclick="switchGroup('+n+')">'+label+'</button>').join('')+'</div>'
+ if(g.won&&!g.gardens)s+=btn('Open Ashen Gardens','openGardens()')
+ if(g.gardens)s+='<small>Ashen Gardens · '+(g.gardenWon?'Complete':gardenPeace()+' / 4 at peace')+'</small>'+(g.gardenWon?'':'<div class="row">'+['florist','pyre','garden'].map(k=>btn((of(k).length?'✓ ':'')+({florist:'Florist',pyre:'Pyre',garden:'Garden'}[k]),"pick('"+k+"')")).join('')+'</div>')
+ s+='<div class="row jump">'+categories().map(([label],n)=>'<button class="'+(group===n?'active':'')+'" onclick="switchGroup('+n+')">'+label+'</button>').join('')+'</div>'
  if(ghosts.length)s+='<small>Restless spirits · '+ghosts.length+'</small>'+ghosts.slice(0,3).map(j=>'<button class="entry alert" onclick="focusWish('+j.id+')">'+icon(j.w)+'<span>'+j.who+'<em>'+name(j.w)+' by '+name(destination(j))+'</em></span>›</button>').join('')
  if(ghosts.length>3)s+=btn('All spirits in Ledger','changePanel(1)')
- s+='<small>'+['Funeral rooms','Final rites','Paths & tributes'][group]+'</small>'+categories[group][1].map(catalog).join('')
+ s+='<small>'+['Funeral rooms','Final rites','Paths & tributes'][group]+'</small>'+categories()[group][1].map(catalog).join('')
  s+='<hr><p>'+['Place a room beside a connected path. Select it to adjust the door or furniture.','Graves use one tile each. After cremation, each urn needs one of three niches per wall tile. Place tributes by the wall.','Drag to lay paths. Place tributes on gold tiles near the requested site.'][group]+'</p>'
  }else if(panel==='Ledger'){
  s='<h3>Book of the Dead</h3>'
@@ -612,7 +654,7 @@ function refresh(){
  update($('paper'),s)
  let html='',q=current||block||g.jobs.find(j=>j.step>=2&&missingSite(j))||g.jobs[0]
  if(tool){
- let info=tool==='urn'?'Click for two tiles or drag a straight wall beside a path. Three niches per tile.':tool==='shop'?'One joiner makes a coffin every 14s. Otherwise coffins are bought for £30.':tool==='door'?'Choose a highlighted path.':tool==='fit'?'Click a vacant tile inside the room.':isRoom(tool)?'Click once for 2 × 2 or drag a larger room beside a path.':tool==='path'?'Drag to lay a continuous path.':tool==='clear'?'Select an unoccupied building or accessory. Memorials are protected.':'Place within two steps of the final site. Gold tiles are suitable.'
+ let info=tool==='garden'?'Scatter ashes here after the pyre. Each tile holds one permanent memorial. Place tributes within two steps.':tool==='pyre'?'A reusable outdoor rite after the Florist. Connect it to the gate by path.':tool==='florist'?'Prepares a wreath after the mortuary. Place beside a path, or click a gold tile.':tool==='urn'?'Click for two tiles or drag a straight wall beside a path. Three niches per tile.':tool==='shop'?'One joiner makes a coffin every 14s. Otherwise coffins are bought for £30.':tool==='door'?'Choose a highlighted path.':tool==='fit'?'Click a vacant tile inside the room.':isRoom(tool)?'Click once for 2 × 2 or drag a larger room beside a path.':tool==='path'?'Drag to lay a continuous path.':tool==='clear'?'Select an unoccupied building or accessory. Memorials are protected.':'Place within two steps of the final site. Gold tiles are suitable.'
  html='<h3>'+(tool==='fit'?fitting[r.k]:name(tool))+(current&&tool===current.w?' for '+current.who:'')+'</h3><p>'+info+'</p>'
  }else if(r&&!current){
  let busy=booked(r).length
@@ -629,8 +671,8 @@ function refresh(){
  if(!complete(q))html+='<div class="route">'+q.plan.slice(0,q.step<2?2:q.plan.length).map((k,i)=>'<span class="'+(i===q.step?'now':i<q.step?'past':'')+'">'+name(k)+'</span>').join(' › ')+'</div>'
  let info=q.known?'“'+q.quote+'”':q.step<2?'Awaiting Communion. The medium will reveal the next steps.':'Brief séance · personal wish unknown.'
  html+='<p>'+info+'</p><div class="row"><span class="gold">'+caseStatus(q)+'</span>'
- if(!complete(q)&&q.coffin&&need(q)!=='urn')html+='<span>Coffin · '+(q.coffin==='import'?'£30 ordered':'ready')+'</span>'
- if(complete(q))html+=btn('Manage '+name(destination(q)),'inspectRoom('+q.memorial+')')+'<span>'+name(q.k)+' · '+(q.k==='grave'?'Plot ':'Urn ')+q.number+(q.niche!==undefined?' · niche '+(q.niche+1):'')+(q.net!==undefined?' · net £'+q.net:'')+(q.haunted&&q.peace?' · released after '+Math.floor(q.released-q.end)+'s':'')+'</span>'
+ if(!complete(q)&&q.coffin&&!['urn','garden'].includes(need(q)))html+='<span>Coffin · '+(q.coffin==='import'?'£30 ordered':'ready')+'</span>'
+ if(complete(q))html+=btn('Manage '+name(destination(q)),'inspectRoom('+q.memorial+')')+'<span>'+name(q.k)+' · '+(q.k==='grave'?'Plot ':q.k==='pyre'?'Garden plot ':'Urn ')+q.number+(q.niche!==undefined?' · niche '+(q.niche+1):'')+(q.net!==undefined?' · net £'+q.net:'')+(q.haunted&&q.peace?' · released after '+Math.floor(q.released-q.end)+'s':'')+'</span>'
  let inactive=!complete(q)&&of(need(q)).find(a=>!a.staff&&a.doors.length&&free(a)>0)
  let missing=missingSite(q)
  if(inactive&&!available(need(q)).length)html+=btn('Manage '+name(need(q)),'inspectRoom('+inactive.id+')')
@@ -641,7 +683,7 @@ function refresh(){
  html+=site&&beside(site,q.w)?'<span class="good">✓ '+name(q.w)+' nearby</span>':btn('Place '+name(q.w)+' by '+name(destination(q)),'focusWish('+q.id+')')
  }
  html+='</div>'
- }else html='<h3>'+ (g.won?'Free play · '+rested()+' at peace':'The gates are quiet')+'</h3><p>Click a memorial to revisit its story.</p>'
+ }else html='<h3>'+ (g.gardens&&!g.gardenWon?'Ashen Gardens · '+gardenPeace()+' / 4':g.won?'Free play · '+rested()+' at peace':'The gates are quiet')+'</h3><p>Click a memorial to revisit its story.</p>'
  update($('inspect'),'<div class="row"><div class="space">'+html+'</div>'+((tool||current||r)?btn('×','cancel();render()'):'')+'</div>')
 }
 function poly(f,...a){c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fill()}
@@ -665,8 +707,9 @@ const pt=i=>[(X(i)-Y(i))*29,(X(i)+Y(i)-18)*14.5]
 let W,H,S,ox,oy,zoom=1,dx=0,dy=0
 function view(){
  let phone=innerWidth<=800
- S=Math.max(.25,Math.min((W-16)/1110,(H-(phone?88:138))/610))*zoom
- ox=W/2+dx;oy=H/2-18+dy
+ let extra=(rows-N)*29
+ S=Math.max(.2,Math.min((W-16)/(1110+extra),(H-(phone?88:138))/(610+extra/2)))*zoom
+ ox=W/2+dx+extra*S/2;oy=H/2-18+dy-extra*S/4
 }
 function resize(){W=C.clientWidth;H=C.clientHeight;let d=Math.min(2,devicePixelRatio);C.width=W*d;C.height=H*d;view()}
 function home(){zoom=1;dx=dy=0;view()}
@@ -788,7 +831,7 @@ function guideAt(x,y,lit){
  if(lit){rect(10,-14,3,6,gold);glow(11,-11,19)}
  })
 }
-const order=all.slice().sort((a,b)=>pt(a)[1]-pt(b)[1])
+
 function urnWall(r,i){
  let start=r.cells.indexOf(i)*3
  let horizontal=Y(r.id)===Y(r.cells.at(-1))
@@ -808,8 +851,43 @@ function urnWall(r,i){
  c.restore()
 }
 
+function wreath(){
+ for(let n=0;n<18;n++){
+ let x=Math.sin(n*.35)*13,y=-20+Math.cos(n*.35)*10
+ oval(x,y,5,4,'#354935');oval(x,y-1,3,3,n%3?'#aa5260':'#efd2ae')
+ }
+}
 function furnishing(r,i,n){
  let k=r.k,lit=booked(r).some(j=>j.left)
+ if(k==='garden'){
+ tile(0,25,'#787263');tile(-1,22,'#28392f')
+ for(let m=0;m<15;m++){
+ let a=m*2.4,x=Math.cos(a)*16,y=Math.sin(a)*7
+ oval(x,y-3,5,4,'#435439')
+ oval(x,y-6,2.3,2,n<r.used?(m%2?'#fff1c8':'#cd8d91'):'#887151')
+ }
+ if(n<r.used){box(-1,9,6,stone);box(-7,7,3,dark);line(-4,-10,4,-10,2,brass);glow(0,-11,12)}
+ return
+ }
+ if(k==='pyre'){
+ tile(0,27,'#655852');tile(-1,23,'#31292b')
+ if(n%4===0){
+ box(-1,21,5,dark)
+ for(let m=0;m<5;m++){
+ let d=m%2?1:-1
+ for(let x of [-6,0,6])line(-14+x,-9-m*3+d*6+x*d/2,14+x,-9-m*3-d*6+x*d/2,4,m%2?'#ad7046':'#71422a')
+ }
+ if(booked(r).filter(j=>j.left).length>n/4){
+ glow(0,-32,60)
+ for(let m=-4;m<=4;m++){
+ let x=m*3,h=20+10*Math.sin(t*8+m)-Math.abs(m)*3
+ poly('#ef6928',x-6,-22,x+3*Math.sin(t*6+m),-27-h,x+6,-22)
+ poly('#ffda78',x-4,-21,x,-24-h*.65,x+4,-21)
+ oval(x+Math.sin(m+t)*5,-30-(t*22+5*m+50)%45,1,2,gold)
+ }}
+ }
+ return
+ }
  if(k==='grave'){
  if(n<r.used)marker(i)
  else {tile(0,17,'#35372e');tile(-1,13,'#544b3c')}
@@ -819,7 +897,9 @@ function furnishing(r,i,n){
  if(k==='chapel'&&X(i)!==X(r.fittings[0])){box(0,13,6,wood);rect(-10,-10,21,4,'#613e34')}
  return
  }
- if(k==='shop'){
+ if(k==='florist'){
+ box(0,19,12,wood);wreath()
+ }else if(k==='shop'){
  box(0,20,9,wood);poly('#36212a',-14,-11,-6,-18,14,-13,16,-8,7,-4,-10,-7)
  line(-8,-11,9,-9,2,brass)
  }else if(k==='seance'){
@@ -842,12 +922,13 @@ function furnishing(r,i,n){
 }
 function terrain(i,r){
  let k=g.tiles[i],x=X(i),y=Y(i),isOpen=!r||outdoor(r.k)
- if(x===18||y===18)box(19,29.4,19,dark)
- tile(0,29.6,['#3b4a41','#414e45','#404b41','#3e4b43'][i%4])
+ if(x===18||y===rows-1)box(19,29.4,19,dark)
+ tile(0,29.6,y>=N?['#544548','#504448','#594a49','#504349'][i%4]:['#3b4a41','#414e45','#404b41','#3e4b43'][i%4])
  if(k==='path'||!isOpen){
  tile(0,29.4,k==='path'?'#4c4b45':'#393c3b')
  for(let a of [-1,1])for(let b of [-1,1])at((a-b)*7.25,(a+b)*3.625,()=>tile(0,13.9,k==='path'?['#857e6e','#968c78','#736f65'][Math.floor(rnd(i+a+b)*3)]:(a===b?'#858179':'#616461')))
  }else{
+ if(y>=N&&!r&&!k)for(let n=0;n<4;n++)oval(rnd(i+n)*26-13,rnd(i-n)*12-6,1.7,1,n%2?'#b38a64':'#a35c51')
  for(let j=0;j<8;j++){
  let a=(rnd(i*23+j)-.5)*25,b=(rnd(i*17+j)-.5)*25
  line(a-b,(a+b)/2,a-b+1,(a+b)/2-2,1.3,j%2?'#273931':'#68715a')
@@ -896,7 +977,7 @@ function roof(r,h){
  box(6,9,41,dark);box(-35,11,5,stone);tile(-40,7,black)
  }else if(r.k==='seance'){
  box(4,11,12,stone);oval(0,-11,10,10,'#8b785b');line(0,-29,0,-18,2,brass)
- }else pillar(9)
+ }else if(r.k==='florist'){pillar(14);wreath()}else pillar(9)
  })
 }
 function exterior(i,r,h){
@@ -917,7 +998,7 @@ function structures(i,r){
  }
  if(r?.k==='urn'){urnWall(r,i);return}
  if(r){
- let a=r.cells[0],b=r.cells.at(-1),outside=r.k==='grave',h=r.k==='chapel'?65:42
+ let a=r.cells[0],b=r.cells.at(-1),outside=outdoor(r.k),h=r.k==='chapel'?65:42
  if(covered(r)){exterior(i,r,h);return}
  if(mode!==3){
  let hovering=autoHover(r)
@@ -966,7 +1047,8 @@ function locationOf(j){
  if(j.left){
  let r=byId(j.room),slot=booked(r).filter(b=>b.left).indexOf(j)
  if(r.k==='urn')return pt(r.cells[Math.floor(r.used/3)])
- if(r.k==='grave')return pt(r.cells[Math.min(r.used+slot,r.cells.length-1)])
+ if(r.k==='pyre')return pt(r.cells[slot*4])
+ if(['grave','garden'].includes(r.k))return pt(r.cells[Math.min(r.used+slot,r.cells.length-1)])
  
  return pt(r.fittings[slot]??r.id)
  }
@@ -1036,11 +1118,12 @@ function scenery(){
  for(let r of g.rooms)for(let i of r.cells)cells.set(i,r)
  let first=!of('seance').length
  let hints=first?suggested('seance'):(tool==='kiln'||g.jobs.some(j=>j.k==='kiln'&&j.step>=2))?suggested('kiln'):[]
+ if(['florist','pyre','garden'].includes(tool))hints=suggested(tool)
  let tribute=['lamp','rose','yew'].includes(tool),dest=targetRoom()
  for(let i of order)at(...pt(i),()=>{
  terrain(i,cells.get(i))
- let suitable=tribute&&(dest?[dest]:[...of('grave'),...of('urn')]).some(r=>r.cells.some(b=>dist(b,i)<=2))
- if((suitable||hints.includes(i)&&(!tool||tool===(first?'seance':'kiln')))&&!cells.has(i)&&!g.tiles[i]){tile(0,28,'#edcc82');tile(0,25,'#656443')}
+ let suitable=tribute&&(dest?[dest]:[...of('grave'),...of('urn'),...of('garden')]).some(r=>r.cells.some(b=>dist(b,i)<=2))
+ if((suitable||hints.includes(i)&&(!tool||tool===(first?'seance':'kiln')||['florist','pyre','garden'].includes(tool)))&&!cells.has(i)&&!g.tiles[i]){tile(0,28,'#edcc82');tile(0,25,'#656443')}
  if(tool==='door'&&byId(selected).edges.includes(i))tile(0,25,'#8fe6b9')
  })
  // Light belongs to the ground, below walkers, furniture and exterior walls.
@@ -1083,7 +1166,7 @@ function scenery(){
  let [x,y]=pt(r.cells.at(-1)),[a,b]=pt(r.cells[0]),count=booked(r).length,problem=!r.staff||!r.doors.length||free(r)<=0
  if(r.cells.includes(hover)||tool&&hover>=0&&dist(hover,r.cells.at(-1))<3)continue
  if(S<.5&&!problem&&r.id!==selected)continue
- let s=name(r.k)+(!r.staff?' · idle':r.k==='urn'&&r.doors.length?' · '+r.used+'/'+capacity(r):r.k==='shop'&&r.doors.length?' · '+g.stock+'/8':problem?(free(r)<=0?' · full':' !'):count?' · '+count:'')
+ let s=name(r.k)+(!r.staff?' · idle':['garden','urn'].includes(r.k)&&r.doors.length?' · '+r.used+'/'+capacity(r):r.k==='shop'&&r.doors.length?' · '+g.stock+'/8':problem?(free(r)<=0?' · full':' !'):count?' · '+count:'')
  label(ox+(x+a)*S/2,oy+(y+20)*S,s,problem?'#ff987c':r.id===selected?'#ffdf8e':'#dfd1b8')
  }
  if(hover>=0&&tool){
@@ -1093,7 +1176,7 @@ function scenery(){
 }
 function hit(e){
  let a=(e.offsetX-ox)/(58*S),b=(e.offsetY-oy)/(29*S)+9,x=Math.round(b+a),y=Math.round(b-a)
- return x<0||x>=N||y<0||y>=N?-1:P(x,y)
+ return x<0||x>=N||y<0||y>=rows?-1:P(x,y)
 }
 C.onpointerdown=e=>{
  if(e.button!==0)return
