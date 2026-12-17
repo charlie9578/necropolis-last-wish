@@ -874,10 +874,6 @@ function focusWish(id){
  if(g.hill&&(hillSites[tool]||Y(siteFor(j)?.id)>=28))focusHill();else home()
  render()
 }
-function targetRoom(){
- let j=[...g.jobs,...g.done].find(j=>j.id===focusId)
- if(j&&(j.w===tool||j.w==='grove'&&tool==='yew'))return siteFor(j)
-}
 function profile(j){
  let ended=complete(j)
  return '<button class="entry '+(j.id===focusId?'active':ended&&!j.peace?'alert':'')+'" onclick="inspectJob('+j.id+')">'+icon(j.step<2?j.plan[1]:j.k)+'<span>'+j.who+'<em>'+caseStatus(j)+'</em></span></button>'
@@ -905,7 +901,7 @@ function refresh(){
  if(ghosts.length)s+='<small>Restless spirits · '+ghosts.length+'</small>'+ghosts.slice(0,3).map(j=>'<button class="entry alert" onclick="focusWish('+j.id+')">'+icon(j.w)+'<span>'+j.who+'<em>'+name(j.w)+' · '+name(serviceWish(j)?chapelFor(j):destination(j))+'</em></span>›</button>').join('')
  if(ghosts.length>3)s+=btn('All spirits in Ledger','changePanel(1)')
  s+='<small>'+['Funeral rooms','Final rites','Paths & tributes'][group]+'</small>'+categories()[group][1].map(catalog).join('')
- s+='<hr><p>'+['Place a room beside a connected path. Select it to adjust the door or furniture.',g.hill?'Catacombs hold two coffins per tile. Mausoleums hold one. Place tributes beside individual plots.':g.gardens?'Either fire rite can end at the wall or garden. Place tributes at the resting place.':'Graves use one tile each. Each urn wall tile holds three urns.','Drag to lay paths. Gold diamonds mark suitable tribute sites. Dashed teal shows coverage from matching tributes.'][group]+'</p>'
+ s+='<hr><p>'+['Place a room beside a connected path. Select it to adjust the door or furniture.',g.hill?'Catacombs hold two coffins per tile. Mausoleums hold one. Place tributes beside individual plots.':g.gardens?'Either fire rite can end at the wall or garden. Place tributes at the resting place.':'Graves use one tile each. Each urn wall tile holds three urns.','Drag to lay paths. Teal shows existing coverage. Gold shows your proposed placement.'][group]+'</p>'
  }else if(panel==='Ledger'){
  s='<h3>Book of the Dead</h3>'
  for(let [title,list] of [['Haunting',ghosts],['In procession',g.jobs],['At peace',g.done.filter(j=>j.peace)]])if(list.length)s+='<small>'+title+'</small>'+list.map(profile).join('')
@@ -916,7 +912,7 @@ function refresh(){
  update($('paper'),s)
  let html='',q=current||block||g.jobs.find(j=>j.step>=2&&missingSite(j))||g.jobs[0]
  if(tool){
- let info=hillSites[tool]?hillSites[tool][2]:tool==='garden'?'Scatter ashes from either fire rite here. One memorial per tile.':tool==='pyre'?'An outdoor rite followed by the Urn Wall or Memorial Garden.':tool==='urn'?'Click for two tiles or drag a straight wall beside a path. Three niches per tile.':tool==='shop'?'One joiner makes a coffin every 14s. Otherwise coffins are bought for £30.':tool==='door'?'Choose a highlighted path.':tool==='fit'?'Click a vacant tile inside the room.':isRoom(tool)?'Click once for 2 × 2 or drag a larger room beside a path.':tool==='path'?'Drag to lay a continuous path.':tool==='clear'?'Select an unoccupied building or accessory. Memorials are protected.':'<span style="color:#72e7d9">Dashed teal · existing</span> &nbsp; <span class="gold">Gold · proposed</span> &nbsp; <span style="color:#cea8fa">Purple · overlap</span><br>Gold diamonds mark useful spaces. Range · '+reach(current?.w)+' steps.'
+ let info=hillSites[tool]?hillSites[tool][2]:tool==='garden'?'Scatter ashes from either fire rite here. One memorial per tile.':tool==='pyre'?'An outdoor rite followed by the Urn Wall or Memorial Garden.':tool==='urn'?'Click for two tiles or drag a straight wall beside a path. Three niches per tile.':tool==='shop'?'One joiner makes a coffin every 14s. Otherwise coffins are bought for £30.':tool==='door'?'Choose a highlighted path.':tool==='fit'?'Click a vacant tile inside the room.':isRoom(tool)?'Click once for 2 × 2 or drag a larger room beside a path.':tool==='path'?'Drag to lay a continuous path.':tool==='clear'?'Select an unoccupied building or accessory. Memorials are protected.':'<span style="color:#72e7d9">Teal · existing</span> &nbsp; <span class="gold">Gold · proposed</span> &nbsp; Range · '+reach(current?.w)+' steps.'
  html='<h3>'+(tool==='fit'?fitting[r.k]:name(tool))+(current&&tool===current.w?' for '+current.who:'')+'</h3><p>'+info+'</p>'
  }else if(r&&!current){
  let busy=booked(r).length
@@ -1627,10 +1623,8 @@ function label(x,y,s,f){
  c.font='600 12px Georgia';let w=c.measureText(s).width+16
  rect(x-w/2-1,y-14,w+2,22,'#746449');rect(x-w/2,y-13,w,20,'#10181df5');c.textAlign='center';c.fillStyle=f;c.fillText(s,x,y+1)
 }
-// Outline the exact walk-distance footprint, including clipped map edges.
-// Draw each outline separately so overlapping sources remain distinguishable.
 function tributeAreas(k,radius,preview){
- let active=new Map(),borders=[]
+ let active=new Map()
  function mark(origin,proposed){
   let x=X(origin),y=Y(origin)
   for(let v=-radius;v<=radius;v++){
@@ -1638,20 +1632,13 @@ function tributeAreas(k,radius,preview){
    for(let u=-width;u<=width;u++){
     let a=x+u,b=y+v
     if(a<0||a>=N||b<0||b>=rows)continue
-    let i=P(a,b),mask=active.get(i)||0
-    active.set(i,mask|(proposed?2:1))
-    if(Math.abs(u)<width&&a>0&&a<N-1&&b>0&&b<rows-1)continue
-    let [cx,cy]=pt(i)
-    for(let [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
-     if(a+dx>=0&&a+dx<N&&b+dy>=0&&b+dy<rows&&Math.abs(u+dx)+Math.abs(v+dy)<=radius)continue
-     borders.push([cx+29*dx,cy+14.5*dy,cx-29*dy,cy+14.5*dx,proposed])
-    }
+    active.set(P(a,b),proposed?2:1)
    }
   }
  }
  for(let i of all)if(g.tiles[i]===k)mark(i,false)
  if(preview>=0)mark(preview,true)
- return {active,borders}
+ return active
 }
 function scenery(){
  let bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#444d50');bg.addColorStop(.44,'#283b41');bg.addColorStop(1,'#111c26')
@@ -1672,25 +1659,17 @@ function scenery(){
  let first=!of('seance').length
  let hints=first?suggested('seance'):(tool==='kiln'||g.jobs.some(j=>j.k==='kiln'&&j.step>=2))?suggested('kiln'):[]
  if(hillSites[tool]||['pyre','garden'].includes(tool))hints=suggested(tool)
- let tribute=tributes.includes(tool),dest=targetRoom(),target=[...g.done,...g.jobs].find(j=>j.id===focusId)
+ let tribute=tributes.includes(tool),target=[...g.done,...g.jobs].find(j=>j.id===focusId)
  let radius=reach(target?.w),coverage=tribute?tributeAreas(tool,radius,err?-1:hover):null
- let eligible=tribute?(dest?(complete(target)?[target.plot]:plots(dest).map(p=>p.i)):g.rooms.filter(r=>Number.isFinite(capacity(r))).flatMap(r=>r.cells)):[]
  for(let i of order)at(...pt(i),()=>{
  terrain(i,cells.get(i))
- let suitable=tribute&&eligible.some(b=>dist(b,i)<=radius)
  if((!tribute&&hints.includes(i)&&(!tool||tool===(first?'seance':'kiln')||hillSites[tool]||['pyre','garden'].includes(tool)))&&!cells.has(i)&&!g.tiles[i]){tile(0,28,'#edcc82');tile(0,25,'#656443')}
- if(tribute){
-  let mask=coverage.active.get(i)
-  if(mask)tile(0,29.2,['','#4fdbc444','#fac35355','#c695fc66'][mask])
-  if(suitable&&!cells.has(i)&&!g.tiles[i]){tile(0,7,'#ffdf9f');tile(0,4,'#675437')}
+ if(coverage){
+  let shade=coverage.get(i)
+  if(shade)tile(0,29.2,shade===1?'#4fdbc444':i===hover?'#fac353a6':'#fac35355')
  }
  if(tool==='door'&&byId(selected).edges.includes(i))tile(0,25,'#8fe6b9')
  })
- if(coverage){
-  c.save();c.beginPath()
-  for(let [x,y,u,v,proposed] of coverage.borders)if(!proposed){c.moveTo(x,y);c.lineTo(u,v)}
-  c.lineWidth=1.45/S;c.strokeStyle='#72e7d9ce';c.setLineDash([4/S,3/S]);c.stroke();c.restore()
- }
  // Light belongs to the ground, below walkers, furniture and exterior walls.
  for(let r of g.rooms)for(let i of r.doors){
   let b=adj(i).find(j=>r.cells.includes(j))
@@ -1716,8 +1695,7 @@ function scenery(){
  }
  for(let j of g.jobs)if(j.left)drawSoul(j)
  hauntings()
- if(coverage)for(let [x,y,u,v,proposed] of coverage.borders)if(proposed)line(x,y,u,v,2/S,'#ffcf72')
- for(let i of plan)at(...pt(i),()=>{tile(0,29,err||tool==='clear'?'#f16362bb':'#8bcba5cc');tile(0,26,'#20373366')})
+ if(!tribute)for(let i of plan)at(...pt(i),()=>{tile(0,29,err||tool==='clear'?'#f16362bb':'#8bcba5cc');tile(0,26,'#20373366')})
  if(!tool&&hover>=0)at(...pt(hover),()=>tile(0,29,'#ffe4a64d'))
  c.restore()
  let vignette=c.createRadialGradient(W/2,H/2,H*.22,W/2,H/2,Math.max(W,H)*.65)
