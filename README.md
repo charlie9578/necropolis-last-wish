@@ -4,7 +4,7 @@
 
 Everyone gets two funerals. The first is for the living. The second is for the dead.
 
-Download **index.html** and open it in a desktop browser. The game runs offline and saves locally when storage is available. This prototype uses a fresh v0.7 save slot; earlier experimental saves are not migrated. If a current save is damaged, the game starts a fresh estate and retains the damaged data locally where possible.
+Download **index.html** and open it in a desktop browser. The game runs offline and saves locally when storage is available. This prototype uses a fresh v0.8 save slot; earlier experimental saves are not migrated. If a current autosave is damaged, the game starts a fresh estate and retains the damaged data locally where possible. The v0.8 format also supports manual browser snapshots and portable JSON save files.
 
 ### First shift
 
@@ -21,12 +21,14 @@ Help all eight souls reach peace. A missing tribute leaves a ghost by the memori
 ### Controls
 
 - **Build** has three tabs. Rooms covers reception through the chapel. Rites offers graveyards, crematoria and urn walls. Grounds includes paths, tributes and demolition. Click for a staffed 2 × 2 room, or drag for a larger footprint. Paths cost £4 per new tile. Doors connect to paths leading to the gate. Inspect any room to move doors and furnishings or add a station. Editing or demolishing a booked room prompts for confirmation and returns interrupted souls to the queue to restart that stage. Previously completed services and coffins are kept. Occupied permanent memorials cannot be demolished. Every four tiles support another worker, up to four.
-- **Ledger** groups souls into **In Procession**, **Haunting** and **At Peace**. Search by name, filter the register or sort by waiting time. Select a soul to see their story or locate their memorial. The full route appears after Communion.
+- **Ledger** groups souls into **In Procession**, **Haunting** and **At Peace**. Search by name, filter the register or sort by waiting time. Select a soul to see their story or locate their memorial. Choose Prioritise to fast-track that individual funeral or service redemption, overriding automatic queue policy. Cancel priority to return to the normal queue. This never interrupts active services or takes another soul’s reserved memorial. The full route appears after Communion.
 - **Office → Staff** manages workers and guides. Guides cost £55 to hire and can be dismissed. Busy guides retire on returning to the gate; at least one guide must remain. Under **Policies**, Expedient takes five seconds and usually reveals only the rite. Balanced seeks a second reading for fragmented memories if the other room has space. Thorough waits for both readings when needed. The redemption policy can prioritise new funerals, returning spirits, or use a shared queue (Auto).
 - **Office → Finances** tracks income, supplies, wages and operating surplus. Construction and grants are excluded. **Statistics** shows demand, queues, throughput, utilisation and outcomes. Charts cover up to twelve simulation minutes. Operating losses appear below the zero line, and Renown has its own history chart.
-- **Legacy → Chapters** shows chapter progress, outstanding wishes and expansion options.
-- **Legacy → Bequests** offers optional commissions with one-time cash grants after all three core chapters are completed. Accept one at a time; progress starts on acceptance. Claim the reward when complete, or abandon an unfinished commission to start another.
+- **Legacy → Chapters** shows chapter progress, outstanding wishes, expansion options and earlier completed chapters.
+- **Legacy → Bequests** offers optional commissions with one-time cash grants after all three core chapters are completed. At most three offers are shown at once; every simulation minute the oldest unaccepted offer is replaced by another eligible commission. Accept one at a time; progress starts on acceptance. Accepted Bequests never expire. Claim the reward when complete, or abandon an unfinished commission to start another. Once fewer than three unfinished offers remain, all remaining offers stay visible.
 - **Legacy → Honours** displays the 24 medals of the Order of the Last Wish, including five secret honours. Select a medal to see your progress. Earned medals stay in this browser when you restart. City of the Dead requires 300 souls at peace in a single estate. Honours give no gameplay bonuses.
+- Returning to a main tab restores its last selected subsection (for example Office → Statistics).
+- **Save / Load** in the header opens three independent manual save slots, plus JSON file download and import. Loading requires confirmation and restores the estate paused.
 - **Space** pauses, **V** changes wall visibility and **Escape** cancels construction. Drag to pan or use Shift-drag while building. Scroll to zoom. Open **?** for help or to restart.
 
 ### Building staff
@@ -41,7 +43,7 @@ Select a building or use its entry under **Office → Staff**. **Dismiss** gives
 
 ### Processions
 
-Souls walk at a slower, solemn pace, and coffin processions are slower still. Walking near a procession reduces other travellers’ speed. Guides can prefer alternative connected paths that avoid procession traffic.
+At 1× speed souls walk at 0.95 tiles per second; coffin processions move at 0.65, redemption escorts at 0.82 and unaccompanied return guides at 1.1. Restless spirits have a subtle silvery-blue hue, distinct from the teal of souls awaiting their original funeral. Walking near a procession reduces other travellers’ speed. Guides can prefer alternative connected paths that avoid procession traffic.
 
 ### Architecture
 
@@ -73,4 +75,10 @@ Bring peace to eight souls choosing the catacombs or mausoleum. Fragmented memor
 
 All three districts stay open after the last objective, and all six Bequests unlock for free play.
 
-Browser saves belong to the browser profile and origin where you played. A hosted copy cannot see the save from a locally opened file.
+### Saving and loading
+
+The current estate is autosaved when browser storage is available. The **Save / Load** menu pauses the estate and offers three independent browser snapshots; saving to an occupied slot asks before overwriting it. Loading a snapshot requires confirmation because it replaces the current estate and autosave, but does not alter other manual slots.
+
+**Download save** creates a versioned Necropolis JSON file. Use **Import save file** to validate and load it in another browser or hosted copy of this game. In-progress funerals, redemptions, guide routes, reserved memorials, staff, finances, Renown history, Bequest offers, priorities and remembered subsections are saved. Loading starts paused; the map is recentred. Restarting replaces the autosave, not the manual slots.
+
+Browser slots belong to the browser profile and origin where you played. A hosted copy cannot see slots from a locally opened file, so use the portable file to transfer an estate. Honours and display/audio settings remain browser-local. Earlier prototype saves are not migrated into the first portable v0.8 format.
