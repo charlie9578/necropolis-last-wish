@@ -21,15 +21,16 @@ Help all eight souls reach peace. A missing tribute leaves a ghost by the memori
 ### Controls
 
 - **Build** has three tabs. Rooms covers reception through the chapel. Rites offers graveyards, crematoria and urn walls. Grounds includes paths, tributes and demolition. Click for a staffed 2 × 2 room, or drag for a larger footprint. Doors connect to paths leading to the gate. Inspect idle rooms to move doors and furnishings or add a station. Every four tiles support another worker, up to four.
-- **Ledger** shows arrivals, ghosts and permanent records. A soul’s card shows only Reception and the first Communion room until Communion finishes. Then the rest of the route appears. Click a memorial to read its story.
-- **Staff** sets Communion policy. Expedient takes five seconds and usually reveals only the rite. Balanced seeks a second reading for fragmented memories if the other room has space. Thorough waits for both readings when needed. Guides cost £55 to hire.
-- **Records** tracks income, supplies, wages, operating surplus, arrivals, throughput, queues, duration, utilisation, hauntings and the share who found peace immediately. Charts cover up to twelve simulation minutes. Construction and grants are excluded. Reporting begins when you first open this version.
-- **Mission** shows chapter progress, outstanding wishes, expansion options and current demand. Select a queue to inspect the room, case or guide roster.
+- **Ledger** groups souls into **In Procession**, **Haunting** and **At Peace**. Search by name, filter the register or sort by waiting time. Select a soul to see their story or locate their memorial. The full route appears after Communion.
+- **Office → Staff** manages workers and guides. Guides cost £55 to hire. Under **Policies**, Expedient takes five seconds and usually reveals only the rite. Balanced seeks a second reading for fragmented memories if the other room has space. Thorough waits for both readings when needed.
+- **Office → Finances** tracks income, supplies, wages and operating surplus. Construction and grants are excluded. **Statistics** shows demand, queues, throughput, utilisation and outcomes. Charts cover up to twelve simulation minutes.
+- **Legacy → Chapters** shows chapter progress, outstanding wishes and expansion options.
+- **Legacy → Honours** displays the 24 medals of the Order of the Last Wish, including five secret honours. Select a medal to see your progress. Earned medals stay in this browser when you restart. Existing estates receive credit for achievements that can be verified from their records. Honours give no gameplay bonuses.
 - **Space** pauses, **V** changes wall visibility and **Escape** cancels construction. Drag to pan or use Shift-drag while building. Scroll to zoom. Open **?** for help or to restart.
 
 ### Building staff
 
-Select a building or use its entry under **Staff**. **Dismiss** returns £35, including for the first worker. Rehiring costs £35. Staff finish services already in progress. When the last worker leaves, the facility stops taking bookings and queued souls look for another staffed facility. A larger room may need another station before it can hire an extra worker. To manage an occupied memorial site, open its record and choose **Manage**.
+Select a building or use its entry under **Office → Staff**. **Dismiss** returns £35, including for the first worker. Rehiring costs £35. Staff finish services already in progress. When the last worker leaves, the facility stops taking bookings and queued souls look for another staffed facility. A larger room may need another station before it can hire an extra worker. To manage an occupied memorial site, open its record and choose **Manage**.
 
 ### Sound and display
 
@@ -43,7 +44,7 @@ Press **V** or use the view button to cycle through four views. **Auto** opens o
 
 ### Supplies and memorials
 
-The estate starts with two coffins. When stock runs out, the mortuary automatically imports one for £30, deducted from the funeral fee. Burial also includes a £12 headstone. To make coffins locally, build **Rooms → Coffin works** for £165 beside a connected path. One joiner makes a coffin every 14 simulation seconds up to a shared stock of eight. See **Staff** for production and imports.
+The estate starts with two coffins. When stock runs out, the mortuary automatically imports one for £30, deducted from the funeral fee. Burial also includes a £12 headstone. To make coffins locally, build **Rooms → Coffin works** for £165 beside a connected path. One joiner makes a coffin every 14 simulation seconds up to a shared stock of eight. See **Office → Staff** for production and imports.
 
 The starter wall holds six urns. Choose **Rites → Urn wall** and click for two tiles or drag a straight line. Each tile costs £30 and holds three urns. Click the same tile repeatedly to browse its records. Occupied walls and graveyards are permanent.
 
